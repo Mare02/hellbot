@@ -95,7 +95,7 @@ module.exports = () => {
       command = updateslashcommands;
     }
 
-    const mentionsBot = message.mentions.has(client.user.id);
+    const mentionsBot = message.mentions.has(client.user.id, { ignoreEveryone: true });
     const repliesToBot = await isReplyToBot(message);
 
     if (config.features.mentionReplies && !isPrefixCommand && (mentionsBot || repliesToBot)) {
@@ -115,7 +115,7 @@ module.exports = () => {
       && Math.random() < config.behavior.randomReplyProbability
       && !isPrefixCommand
       && message.channel.name?.startsWith('general')
-      && !message.mentions.has(client.user.id)
+      && !mentionsBot
       && message.guild?.id === config.homeServerId
     ) {
       try {
