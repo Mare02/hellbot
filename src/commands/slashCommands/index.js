@@ -13,6 +13,10 @@ const slashCommands = filteredCommands.map(command => {
       .setDefaultMemberPermissions(command.perm)
       .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
       .setContexts(InteractionContextType.Guild);
+  } else if (command.guildOnly) {
+    slashCommand
+      .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+      .setContexts(InteractionContextType.Guild);
   } else {
     slashCommand
       .setIntegrationTypes(ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall)

@@ -6,6 +6,7 @@ module.exports = {
   name: 'verify',
   description: "Get verified and gain access to Hell's Resting Place.",
   slash: true,
+  guildOnly: true,
   params: [
     {
       name: 'age',
@@ -22,6 +23,9 @@ module.exports = {
   ],
   async execute(interaction, args) {
     try {
+      if (!interaction.guild) {
+        return await reply(interaction, args, "Use /verify inside the server's #verify ticket channel, not in DMs.");
+      }
       if (!config.features.verification) return await reply(interaction, args, 'Verification is currently disabled.');
       if (interaction.guild.id !== config.homeServerId) {
         return await reply(interaction, args, "This command can only be used in the bot's home server (Hell's Resting Place).");
@@ -68,7 +72,7 @@ module.exports = {
       }
     } catch (error) {
       console.error('Verification command error:', error);
-      interaction.channel.send(messages.errorState.commandError);
+      await reply(interaction, args, messages.errorState.commandError).catch(() => {});
     }
   },
 };
