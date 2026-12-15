@@ -5,8 +5,14 @@ module.exports = {
   name: 'serverinfo',
   description: 'Displays information about the server.',
   slash: true,
+  guildOnly: true,
   async execute(interaction, args) {
     const { guild } = interaction;
+    if (!guild) {
+      await interaction.reply('This command can only be used in a server.');
+      return;
+    }
+
     const owner = await guild.fetchOwner();
 
     let user;
