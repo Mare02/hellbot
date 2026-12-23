@@ -1,6 +1,6 @@
 # Dashboard chat
 
-The owner can talk to Hellbot in a sidebar of the dashboard. Open it with **Chat** next to the page title. It has the same server tools and memory as [owner direct messages](owner-direct-messages.md) and works only while the bot is running.
+The owner can talk to Hellbot in a sidebar of the dashboard. Open it with the bot's picture in the bottom right corner. On wide screens, drag its left edge to change the width; on narrower ones it covers the whole screen. It has the same server tools and memory as [owner direct messages](owner-direct-messages.md) and works only while the bot is running.
 
 ## Behavior
 
@@ -39,4 +39,4 @@ Every event stream starts with the full chat, so a refresh or a lost connection 
 - `src/services/ipc/index.js`: `chat_run` and `chat_stop`
 - `src/dashboard/liveChats.js`, `src/dashboard/api/chats.js`: bot connection, event streams and routes
 - `dashboardChatPrompt` in `src/utils/aiPrompts.js`: instructions for the model
-- `dashboard/src/ChatSidebar.jsx`, `dashboard/src/useLiveChat.js`: the sidebar
+- `dashboard/src/ChatSidebar.jsx`, `dashboard/src/useLiveChat.js`, `dashboard/src/ChatBubble.jsx`: the sidebar and its button

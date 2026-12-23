@@ -150,7 +150,7 @@ Browser se dodaje na spisak pre čitanja prvog stanja. Na 20 sekundi ide prazan 
 
 **Raspored**
 
-- Mantine `AppShell.Aside`, 360 px, na početku zatvoren, dugme Chat pored naslova stranice. Ostaje otvoren pri promeni stranice.
+- Mantine `AppShell.Aside`, 360 px i može da se širi (320–640 px), na početku zatvoren, otvara se krugom sa slikom bota dole desno. Ostaje otvoren pri promeni stranice.
 - Ispod `lg` je preko celog ekrana i ima svoje dugme za zatvaranje.
 - Zatvoren je `inert`. Ima svoj `LazyContent`, da greška u chatu ne obori dashboard.
 - Traka Save / Discard dobija pomeraj za širinu sidebara, da je chat ne prekrije.

@@ -2,7 +2,9 @@
   position: fixed;
   z-index: 100;
   inset-inline-start: calc(var(--app-shell-navbar-offset, 0rem) + var(--app-shell-padding));
-  inset-inline-end: calc(var(--app-shell-aside-offset, 0rem) + var(--app-shell-padding));
+  inset-inline-end: calc(
+    var(--app-shell-aside-offset, 0rem) + var(--app-shell-padding) + var(--chat-bubble-space, 0rem)
+  );
   bottom: var(--mantine-spacing-md);
   pointer-events: none;
 }

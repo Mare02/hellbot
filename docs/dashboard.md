@@ -131,7 +131,7 @@ with the values it already captured.
 
 ## Chat
 
-**Chat** next to the page title opens a sidebar where the owner talks to Hellbot and manages the
+The bot's picture in the bottom right corner opens a resizable sidebar where the owner talks to Hellbot and manages the
 server. See [dashboard chat](dashboard-chat.md).
 
 ## Agent tasks

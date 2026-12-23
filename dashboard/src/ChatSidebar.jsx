@@ -26,6 +26,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { api, dateLabel } from './api';
+import BotAvatar from './BotAvatar';
 import { ResourceState } from './components';
 import { useLiveChat } from './useLiveChat';
 import { useResource } from './useResource';
@@ -82,25 +83,29 @@ function Progress({ progress, onOpenTasks }) {
   );
 }
 
-function Reply({ message, isStopping, onOpenTasks }) {
+function Reply({ bot, message, isStopping, onOpenTasks }) {
   const { status, content, error, progress } = message;
   return (
-    <Stack gap="xs">
-      {progress && <Progress progress={progress} onOpenTasks={onOpenTasks} />}
-      {isActive(message) && (
-        <Group gap="xs">
-          <Loader size={14} type="dots" />
-          <Text size="sm" c="dimmed">
-            {isStopping ? 'Stopping…' : progress ? 'Working…' : 'Thinking…'}
-          </Text>
-        </Group>
-      )}
-      {content && <Text size="sm" className="chat-text">{content}</Text>}
-      {status === 'failed' && !content && <Text size="sm" c="red">{error}</Text>}
-      {status === 'interrupted' && (
-        <Text size="sm" c="orange">Hellbot restarted before it finished. Part of the work may be done.</Text>
-      )}
-    </Stack>
+    <Group gap="xs" wrap="nowrap" align="start">
+      <BotAvatar bot={bot} size={40} />
+      {/* Matches the first line of text to the middle of the picture. */}
+      <Stack gap="xs" flex={1} miw={0} pt={9}>
+        {progress && <Progress progress={progress} onOpenTasks={onOpenTasks} />}
+        {isActive(message) && (
+          <Group gap="xs">
+            <Loader size={14} type="dots" />
+            <Text size="sm" c="dimmed">
+              {isStopping ? 'Stopping…' : progress ? 'Working…' : 'Thinking…'}
+            </Text>
+          </Group>
+        )}
+        {content && <Text size="sm" className="chat-text">{content}</Text>}
+        {status === 'failed' && !content && <Text size="sm" c="red">{error}</Text>}
+        {status === 'interrupted' && (
+          <Text size="sm" c="orange">Hellbot restarted before it finished. Part of the work may be done.</Text>
+        )}
+      </Stack>
+    </Group>
   );
 }
 
@@ -228,7 +233,7 @@ function Composer({ inputRef, chatId, activeMessage, isStopping, onStopping, onS
   );
 }
 
-export default function ChatSidebar({ opened, onClose, onOpenTasks }) {
+export default function ChatSidebar({ bot, opened, onClose, onOpenTasks }) {
   const [chatId, setChatId] = useState(null);
   const [isListOpened, setIsListOpened] = useState(false);
   const [stoppingId, setStoppingId] = useState(null);
@@ -338,6 +343,7 @@ export default function ChatSidebar({ opened, onClose, onOpenTasks }) {
               ) : (
                 <Reply
                   key={message.id}
+                  bot={bot}
                   message={message}
                   isStopping={message.id === stoppingId}
                   onOpenTasks={onOpenTasks}

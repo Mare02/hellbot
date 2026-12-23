@@ -1,0 +1,25 @@
+.chat-bubble {
+  display: block;
+  padding: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--mantine-primary-color-filled);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-lg);
+  transition: transform 120ms ease;
+}
+
+.chat-bubble:hover {
+  transform: scale(1.06);
+}
+
+/* Keeps the end of the page and the save bar clear of the bubble. */
+.chat-bubble-clearance {
+  --chat-bubble-space: 4.5rem;
+  padding-bottom: calc(var(--app-shell-padding) + 4rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-bubble {
+    transition: none;
+  }
+}
