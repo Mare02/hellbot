@@ -1,5 +1,6 @@
 .chat-messages {
   overflow-wrap: anywhere;
+  padding-bottom: var(--mantine-spacing-xl);
 }
 
 .chat-text {
