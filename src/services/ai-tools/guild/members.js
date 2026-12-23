@@ -103,10 +103,9 @@ function serializeMemberSummary(member) {
   };
 }
 
-function createServerMemberToolSet({ channel, user } = {}) {
-  if (!canUseServerTools(channel, user)) return { toolDefinitions: [], toolHandlers: {} };
+function createServerMemberToolSet({ guild, user } = {}) {
+  if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
-  const guild = channel.guild;
   const ensureAccess = () => assertAuthorizedServer(guild, user);
 
   const toolHandlers = {

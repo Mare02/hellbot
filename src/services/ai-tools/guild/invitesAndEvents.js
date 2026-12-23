@@ -163,10 +163,9 @@ function parseDate(value, label) {
   return date;
 }
 
-function createServerInvitesAndEventsToolSet({ channel, user } = {}) {
-  if (!canUseServerTools(channel, user)) return { toolDefinitions: [], toolHandlers: {} };
+function createServerInvitesAndEventsToolSet({ guild, user } = {}) {
+  if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
-  const guild = channel.guild;
   const ensureAccess = () => assertAuthorizedServer(guild, user);
 
   async function requirePermission(permission, label) {

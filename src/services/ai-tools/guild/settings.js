@@ -134,10 +134,9 @@ async function downloadGuildImage(url, fieldName) {
   return image;
 }
 
-function createServerGuildToolSet({ channel, user, promptImageUrl } = {}) {
-  if (!canUseServerTools(channel, user)) return { toolDefinitions: [], toolHandlers: {} };
+function createServerGuildToolSet({ channel, guild, user, promptImageUrl } = {}) {
+  if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
-  const guild = channel.guild;
   const ensureAccess = () => assertAuthorizedServer(guild, user);
 
   const toolHandlers = {
@@ -246,7 +245,7 @@ function createServerGuildToolSet({ channel, user, promptImageUrl } = {}) {
           throw new Error('Provide valid message and attachment IDs from get_chat_context.');
         }
         const sourceMessage = await channel.messages.fetch({ message: sourceMessageId, force: true });
-        if (sourceMessage.guildId !== guild.id) throw new Error('The source message is not in the configured server.');
+        if (channel.guild && sourceMessage.guildId !== guild.id) throw new Error('The source message is not in the configured server.');
         const sourceAttachment = getMessageContent(sourceMessage).attachments
           .find((attachment) => attachment.id === sourceAttachmentId);
         if (!sourceAttachment) throw new Error('The selected attachment was not found on that Discord message.');

@@ -54,10 +54,9 @@ function serializeAuditEntry(entry) {
   };
 }
 
-function createServerAuditToolSet({ channel, user } = {}) {
-  if (!canUseServerTools(channel, user)) return { toolDefinitions: [], toolHandlers: {} };
+function createServerAuditToolSet({ guild, user } = {}) {
+  if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
-  const guild = channel.guild;
   const ensureAuditAccess = async () => {
     assertAuthorizedServer(guild, user);
     const botMember = guild.members.me || await guild.members.fetchMe();

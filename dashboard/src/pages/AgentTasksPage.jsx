@@ -195,7 +195,7 @@ function TaskDetail({ profile, id }) {
               </ExpandableText>
             </Blockquote>
             <Text size="sm" c="dimmed">
-              {task.userName || task.userId} · {task.channelName ? `#${task.channelName}` : 'Unknown channel'} ·{' '}
+              {task.userName || task.userId} · {task.channelName ? `#${task.channelName}` : 'Direct message'} ·{' '}
               {dateLabel(task.startedAt)}
             </Text>
           </Stack>

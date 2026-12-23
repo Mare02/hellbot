@@ -281,8 +281,10 @@ function updateMemory(guildId, { id, content, kind, status, authorId, channelId,
     throw new Error('Provide content, kind, or status to update.');
   }
   validateDiscordId(authorId, 'authorId');
-  validateDiscordId(channelId, 'channelId');
-  validateDiscordId(messageId, 'messageId');
+  if (channelId !== undefined) {
+    validateDiscordId(channelId, 'channelId');
+    validateDiscordId(messageId, 'messageId');
+  }
   if (!Array.isArray(allowedChannelIds) || !allowedChannelIds.length) {
     throw new Error('At least one readable source channel is required.');
   }
@@ -303,8 +305,7 @@ function updateMemory(guildId, { id, content, kind, status, authorId, channelId,
       ...(validatedContent !== undefined ? { content: validatedContent } : {}),
       kind: nextKind,
       status: nextStatus,
-      channelId,
-      messageId,
+      ...(channelId !== undefined ? { channelId, messageId } : {}),
       updatedBy: authorId,
       updatedAt: new Date().toISOString(),
     });

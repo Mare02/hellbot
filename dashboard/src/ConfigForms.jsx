@@ -20,6 +20,7 @@ import GuildsSection from './pages/GuildsSection';
 
 const featureLabels = {
   mentionReplies: ['Mention replies', 'Reply when someone mentions the bot.'],
+  ownerDirectMessages: ['Owner direct messages', 'Let the bot owner chat and manage the server in direct messages.'],
   randomReplies: ['Random replies', 'Occasionally join conversations without a mention.'],
   roleRequests: ['Role requests', 'Allow members to request supported roles.'],
   verification: ['Verification', 'Handle the Hellbot verification workflow.'],

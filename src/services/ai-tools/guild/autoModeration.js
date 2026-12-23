@@ -152,9 +152,8 @@ function serializeRuleSummary(rule) {
   };
 }
 
-function createServerAutoModerationToolSet({ channel, user } = {}) {
-  if (!canUseServerTools(channel, user)) return { toolDefinitions: [], toolHandlers: {} };
-  const guild = channel.guild;
+function createServerAutoModerationToolSet({ guild, user } = {}) {
+  if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
   const ensureAccess = () => assertAuthorizedServer(guild, user);
 
   async function requireManageGuild() {

@@ -14,12 +14,14 @@ const RETRYABLE_STATUSES = [429, 500, 502, 503, 504];
 // Returns null when the requester has no server management tools or the layer is disabled.
 function createAgentRun({
   channel,
+  guild,
   user,
   interaction,
   toolSet,
   messageIds,
   taskId,
   request,
+  confirmDeletions = false,
   allowToolLoading = true,
 }) {
   const hasServerTools = Object.values(toolSet.toolGroups).some((names) =>
@@ -30,7 +32,7 @@ function createAgentRun({
   if (!hasServerTools || (!planningEnabled && !loadingEnabled)) return null;
 
   const plan = createPlan();
-  const log = createTaskLog({ id: taskId, channel, user, request });
+  const log = createTaskLog({ id: taskId, channel, guild, user, request });
   const loader = loadingEnabled
     ? createToolLoader(toolSet.toolDefinitions, toolSet.toolGroups)
     : null;
@@ -82,7 +84,7 @@ function createAgentRun({
 
   return {
     toolHandlers,
-    prompt: [loader && agentToolLoadingPrompt(), planningEnabled && agentPlanPrompt()]
+    prompt: [loader && agentToolLoadingPrompt(), planningEnabled && agentPlanPrompt({ confirmDeletions })]
       .filter(Boolean)
       .join('\n\n'),
 

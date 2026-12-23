@@ -101,7 +101,8 @@ function serializeMessageContent(message) {
   const messageContent = getMessageContent(message);
 
   if (messageContent.content.trim()) {
-    lines.push(`text: ${messageContent.content.trim()}`);
+    const label = message.messageSnapshots?.size ? 'forwarded text by an unknown author' : 'text';
+    lines.push(`${label}: ${messageContent.content.trim()}`);
   }
 
   if (messageContent.embeds.length) {
@@ -242,7 +243,7 @@ async function getRecentChannelContext(channel, options = {}) {
     };
   }
 
-  const recentMessages = await channel.messages.fetch({ limit });
+  const recentMessages = await channel.messages.fetch({ limit, ...(options.before ? { before: options.before } : {}) });
   const formattedMessages = recentMessages
     .reverse()
     .map((message) => formatMessageContext(message))

@@ -2,7 +2,7 @@
 
 Hellbot exposes `search_memory`, `save_memory`, `update_memory`, and `forget_memory` to the existing AI tool loop. The prompt tells the AI to look things up only when the answer could be specific to the server or the conversation. General knowledge questions, greetings, banter, statements, and obvious rhetorical questions skip both read tools. Saved notes are added to the conversation only when a tool call returns them. The model interprets natural requests such as “remember that game night is Friday” or “forget the old game night schedule.” There are no additional Discord commands.
 
-Memory is available in mentions, replies to Hellbot, and `askai` (including its slash command). Random `freewill` participation and scheduled jobs do not receive memory tools. Direct messages do not receive memory tools.
+Memory is available in mentions, replies to Hellbot, and `askai` (including its slash command). Random `freewill` participation and scheduled jobs do not receive memory tools. In direct messages only the bot owner receives them, for the configured server; see [owner direct messages](owner-direct-messages.md).
 
 ## Storage
 
@@ -49,6 +49,8 @@ Every member can search, save, correct, and forget memories they can access; the
 Search results identify the current requester and include each note's author, source channel/message, and timestamps. Notes are shared within the guild's visibility rules; the AI must use this metadata instead of attributing every note to the current user. When memory is disabled or unavailable, `get_chat_context` still works on its own.
 
 Notes saved in channels may be recalled across that guild when both the requester and bot can view and read the source history. Access does not require the source channel to be readable by `@everyone`. Thread memories are recalled only in their source thread; private threads also require membership or Manage Threads. A correction uses the current channel as its source for later access checks.
+
+A note saved from an owner direct message has no source channel in the server, so its `channelId` is the guild ID and every member can recall it. A correction made in a direct message keeps the note's original source, so a note from a private channel does not become visible to everyone.
 
 When memory tools are available, the AI decides from the wording of the message which read tools it needs:
 

@@ -33,12 +33,13 @@ const definition = {
   },
 };
 
-function createHandler(channel) {
+function createHandler(channel, { before } = {}) {
   return async ({ limit, message_id: messageId, attachment_id: attachmentId } = {}) => {
     const parsedLimit = typeof limit === 'string' ? Number.parseInt(limit, 10) : limit;
     if (attachmentId !== undefined && !messageId) throw new Error('message_id is required when attachment_id is provided.');
     return getRecentChannelContext(channel, {
       limit: parsedLimit,
+      before,
       messageId,
       attachmentId,
     });

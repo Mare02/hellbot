@@ -162,10 +162,9 @@ function serializeMessage(message) {
   };
 }
 
-function createServerMessageToolSet({ channel, user, toolTraceMessageIds = new Set() } = {}) {
-  if (!canUseServerTools(channel, user)) return { toolDefinitions: [], toolHandlers: {} };
+function createServerMessageToolSet({ guild, user, toolTraceMessageIds = new Set() } = {}) {
+  if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
-  const guild = channel.guild;
   const ensureAccess = () => assertAuthorizedServer(guild, user);
 
   async function fetchTargetChannel(channelId) {

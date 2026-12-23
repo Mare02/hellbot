@@ -155,10 +155,9 @@ async function fetchDiscordImage(url, { pngOnly = false, maxBytes, label }) {
   return bytes;
 }
 
-function createServerExpressionsToolSet({ channel, user } = {}) {
-  if (!canUseServerTools(channel, user)) return { toolDefinitions: [], toolHandlers: {} };
+function createServerExpressionsToolSet({ guild, user } = {}) {
+  if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
-  const guild = channel.guild;
   const ensureAccess = () => assertAuthorizedServer(guild, user);
 
   async function requireManageExpressions() {
