@@ -15,7 +15,6 @@ import {
   IconAdjustments,
   IconBrain,
   IconKey,
-  IconListCheck,
   IconHistory,
   IconGitCommit,
   IconRocket,
@@ -35,16 +34,10 @@ export const pages = {
     icon: IconLayoutDashboard,
   },
   ai: {
-    slug: 'ai-settings',
-    title: 'AI settings',
-    description: 'Providers, models and the tools available to your bot.',
+    slug: 'ai',
+    title: 'AI',
+    description: 'Manage and monitor the AI side of your bot.',
     icon: IconBrain,
-  },
-  tasks: {
-    slug: 'agent-tasks',
-    title: 'Agent tasks',
-    description: 'What the AI planned and did for multi-step server requests.',
-    icon: IconListCheck,
   },
   settings: {
     slug: 'bot-settings',

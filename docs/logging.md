@@ -68,7 +68,7 @@ The dashboard feed contains **local captured application logs only**. There is n
 
 ## AI call payload history
 
-AI settings have a separate SQLite-backed API call history. Unlike general
+The **API logs** tab of the AI page shows a separate SQLite-backed API call history. Unlike general
 application logs, this explicitly captures sanitized AI request/response bodies,
 including messages, prompts, generated content and tool arguments/results, plus
 HTTP metadata and provider-reported token usage. It expires after 30 days and is

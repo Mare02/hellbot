@@ -63,16 +63,18 @@ function sectionHasChanges(section, changes) {
   return 'disabledGuildIds' in changes || 'guildToolUserIds' in changes;
 }
 
-const AiUsageSection = lazy(() => import('./AiUsageSection'));
+const aiSections = [
+  { id: 'settings', label: 'Settings' },
+  { id: 'usage', label: 'Usage', component: lazy(() => import('./AiUsageSection')) },
+  { id: 'logs', label: 'API logs', component: lazy(() => import('./pages/ApiLogsPage')) },
+  { id: 'tasks', label: 'Agent tasks', component: lazy(() => import('./pages/AgentTasksPage')) },
+];
 
 export default function ConfigPage({ profile, page, onDirty, onBusy }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const activeTab = page === 'ai'
-    ? requestedTab === 'usage' ? 'usage' : 'settings'
-    : botSettingsSections.some(({ id }) => id === requestedTab)
-      ? requestedTab
-      : 'appearance';
+  const sections = page === 'ai' ? aiSections : botSettingsSections;
+  const activeTab = sections.some(({ id }) => id === requestedTab) ? requestedTab : sections[0].id;
   const resource = useResource(`/profiles/${profile}/config`);
   const catalog = useResource('/catalog');
   const [original, setOriginal] = useState(null);
@@ -163,7 +165,7 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
 
   const settings = (
     <Fieldset disabled={busy} variant="unstyled">
-      <Stack gap="lg" w="100%" pb={dirty ? 120 : 0}>
+      <Stack gap="lg" w="100%">
         {error && (
           <Alert color="red" title="Could not save settings">
             {error}
@@ -227,6 +229,7 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
     return (
       <>
         <Tabs
+          pb={dirty ? 120 : 0}
           value={activeTab}
           onChange={(value) => {
             if (!value || value === activeTab) return;
@@ -262,10 +265,9 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
     );
   }
 
-  if (page !== 'ai') return settings;
-
   return (
     <Tabs
+      pb={dirty ? 120 : 0}
       value={activeTab}
       onChange={(value) => {
         if (!value || value === activeTab) return;
@@ -276,26 +278,22 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
         });
       }}
     >
-      <Tabs.List aria-label={`${page === 'ai' ? 'AI' : 'Bot'} settings navigation`} mb="lg">
+      <Tabs.List aria-label="AI navigation" mb="lg">
         <Scroller w="100%">
-          <Tabs.Tab value="settings">Settings</Tabs.Tab>
-          {page === 'ai' ? (
-            <Tabs.Tab value="usage">Usage</Tabs.Tab>
-          ) : (
-            <Tabs.Tab value="features">Features</Tabs.Tab>
-          )}
+          {aiSections.map((section) => (
+            <Tabs.Tab key={section.id} value={section.id}>{section.label}</Tabs.Tab>
+          ))}
         </Scroller>
       </Tabs.List>
-      <Tabs.Panel value="settings">{activeTab === 'settings' && settings}</Tabs.Panel>
-      {page === 'ai' ? (
-        <Tabs.Panel value="usage" keepMounted={false}>
-          <LazyContent resetKey={profile}>
-            {activeTab === 'usage' && <AiUsageSection key={profile} profile={profile} />}
-          </LazyContent>
+      {aiSections.map(({ id, component: Section }) => (
+        <Tabs.Panel key={id} value={id}>
+          {activeTab === id && (Section ? (
+            <LazyContent resetKey={profile}>
+              <Section key={profile} profile={profile} />
+            </LazyContent>
+          ) : settings)}
         </Tabs.Panel>
-      ) : (
-        <Tabs.Panel value="features">{activeTab === 'features' && settings}</Tabs.Panel>
-      )}
+      ))}
       {saveFooter}
     </Tabs>
   );

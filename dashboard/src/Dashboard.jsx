@@ -19,7 +19,6 @@ import SidebarNavigation, { pages } from './SidebarNavigation';
 const Overview = lazy(() => import('./pages/Overview'));
 const ConfigPage = lazy(() => import('./ConfigPages'));
 const HistoryPage = lazy(() => import('./pages/HistoryPage'));
-const AgentTasksPage = lazy(() => import('./pages/AgentTasksPage'));
 const LogsPage = lazy(() => import('./pages/LogsPage'));
 const SecretsPage = lazy(() => import('./pages/SecretsPage'));
 const CodeUpdatesPage = lazy(() => import('./pages/CodeUpdatesPage'));
@@ -44,6 +43,10 @@ export default function Dashboard() {
       routerNavigate('/bot-settings?tab=access', { replace: true });
       return;
     }
+    if (slug === 'ai-settings') {
+      routerNavigate(`/ai${location.search}`, { replace: true });
+      return;
+    }
     if (slug === 'features') {
       routerNavigate('/bot-settings?tab=features', { replace: true });
       return;
@@ -51,7 +54,7 @@ export default function Dashboard() {
     if (!Object.values(pages).some((item) => item.slug === slug)) {
       routerNavigate('/overview', { replace: true });
     }
-  }, [routerNavigate, slug]);
+  }, [location.search, routerNavigate, slug]);
   useEffect(() => {
     if (!dirty && !pending) return undefined;
     const handler = (event) => {
@@ -188,7 +191,6 @@ export default function Dashboard() {
                 )}
                 {page === 'code' && <CodeUpdatesPage />}
                 {page === 'deploys' && <DeploysPage />}
-                {page === 'tasks' && <AgentTasksPage key={profile} profile={profile} />}
                 {page === 'logs' && (
                   <LogsPage key={profile} profile={profile} focusItem={location.state?.focusLogItem} />
                 )}

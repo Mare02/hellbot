@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Accordion,
   Badge,
+  Blockquote,
   Button,
   Code,
   Drawer,
@@ -24,12 +25,12 @@ import {
   IconSparkles,
   IconTool,
 } from '@tabler/icons-react';
-import { CallDetail } from '../AiUsageSection';
 import { dateLabel } from '../api';
-import { Empty, ResourceState } from '../components';
+import { Empty, ExpandableText, ResourceState } from '../components';
 import { ListFilters, ListPagination } from '../ListFilters';
 import { useFilteredResource } from '../useFilteredResource';
 import { useResource } from '../useResource';
+import { CallDetail } from './ApiLogsPage';
 
 const INITIAL_FILTERS = { status: '', from: '', to: '' };
 const STATUSES = {
@@ -68,8 +69,9 @@ const number = (value) => new Intl.NumberFormat().format(value ?? 0);
 function duration(milliseconds) {
   if (milliseconds == null) return '—';
   if (milliseconds < 1000) return `${milliseconds} ms`;
-  if (milliseconds < 60000) return `${(milliseconds / 1000).toFixed(1)} s`;
-  return `${Math.floor(milliseconds / 60000)} min ${Math.round((milliseconds % 60000) / 1000)} s`;
+  const seconds = Math.round(milliseconds / 1000);
+  if (seconds < 60) return `${(milliseconds / 1000).toFixed(1)} s`;
+  return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
 function requestText(request) {
@@ -84,7 +86,7 @@ function stepSummary(steps) {
 function StatusBadge({ status, options = STATUSES }) {
   const { label, color } = options[status] || { label: status, color: 'gray' };
   return (
-    <Badge color={color} variant="light" size="sm" w="max-content">
+    <Badge color={color} variant="light" size="sm" miw="max-content">
       {label}
     </Badge>
   );
@@ -198,9 +200,11 @@ function TaskDetail({ profile, id }) {
                 Refresh
               </Button>
             </Group>
-            <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-              {requestText(task.request)}
-            </Text>
+            <Blockquote color="gray" p="sm" m={0}>
+              <ExpandableText lines={4} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {requestText(task.request)}
+              </ExpandableText>
+            </Blockquote>
             <Text size="sm" c="dimmed">
               {task.userName || task.userId} · {task.channelName ? `#${task.channelName}` : 'Unknown channel'} ·{' '}
               {dateLabel(task.startedAt)}

@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Group, Loader, Paper, Stack, Text } from '@mantine/core';
+import { Alert, Badge, Button, Group, Loader, Paper, Spoiler, Stack, Text } from '@mantine/core';
 import { IconAlertCircle, IconCheck } from '@tabler/icons-react';
 
 export function ResourceState({
@@ -45,6 +45,19 @@ export function Section({ title, description, children }) {
         {children}
       </Stack>
     </Paper>
+  );
+}
+
+export function ExpandableText({ lines = 3, children, ...textProps }) {
+  return (
+    <Spoiler
+      maxHeight={Math.ceil(lines * 20.5)}
+      showLabel="View more"
+      hideLabel="View less"
+      styles={{ control: { fontSize: 'var(--mantine-font-size-sm)' } }}
+    >
+      <Text size="sm" {...textProps}>{children}</Text>
+    </Spoiler>
   );
 }
 

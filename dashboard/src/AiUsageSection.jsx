@@ -2,23 +2,18 @@ import '@mantine/charts/styles.css';
 import { useState } from "react";
 import {
   Alert,
-  Badge,
   Button,
-  Code,
-  Drawer,
   Group,
   Paper,
-  Pagination,
   Select,
   SimpleGrid,
   Stack,
-  Table,
   Text,
   TextInput,
 } from "@mantine/core";
 import { BarChart } from "@mantine/charts";
-import { IconEye, IconRefresh } from "@tabler/icons-react";
-import { dateLabel, queryString } from "./api";
+import { IconRefresh } from "@tabler/icons-react";
+import { queryString } from "./api";
 import { Empty, ResourceState, Section } from "./components";
 import { useResource } from "./useResource";
 import "./AiUsageSection.css";
@@ -47,14 +42,6 @@ function utcQuery(filters) {
     from: `${filters.from}T00:00:00.000Z`,
     to: `${filters.to}T23:59:59.999Z`,
   };
-}
-
-function outcomeColor(outcome) {
-  return outcome === "success"
-    ? "green"
-    : outcome === "error"
-      ? "red"
-      : "yellow";
 }
 
 function TokenChart({ series, from, to }) {
@@ -155,232 +142,6 @@ function TokenChartTooltip({ active, label, payload }) {
   );
 }
 
-export function CallDetail({ profile, id }) {
-  const resource = useResource(`/profiles/${profile}/ai-calls/${id}`);
-  const data = resource.data;
-  return (
-    <Stack>
-      <ResourceState {...resource} onRetry={resource.refresh} />
-      {data && (
-        <>
-          <Group justify="space-between">
-            <Text fw={600}>{data.model || data.operation}</Text>
-            <Badge color={outcomeColor(data.outcome)}>{data.outcome}</Badge>
-          </Group>
-          <Text size="sm" c="dimmed">
-            {dateLabel(data.startedAt)} · {data.provider} · Attempt{" "}
-            {data.attempt}
-          </Text>
-          <SimpleGrid cols={2}>
-            <Text size="sm">
-              Input:{" "}
-              {data.inputTokens == null
-                ? "Unavailable"
-                : `${number(data.inputTokens)} tokens`}
-            </Text>
-            <Text size="sm">
-              Output:{" "}
-              {data.outputTokens == null
-                ? "Unavailable"
-                : `${number(data.outputTokens)} tokens`}
-            </Text>
-          </SimpleGrid>
-          <Text size="xs" c="dimmed">
-            Sensitive credentials are redacted. Large payloads may be truncated.
-          </Text>
-          {[
-            [
-              "Metadata",
-              Object.fromEntries(
-                Object.entries(data).filter(
-                  ([key]) =>
-                    ![
-                      "request",
-                      "requestHeaders",
-                      "response",
-                      "responseHeaders",
-                      "error",
-                    ].includes(key),
-                ),
-              ),
-            ],
-            ["Request headers", data.requestHeaders],
-            ["Request", data.request],
-            ["Response", data.response],
-            ["Response headers", data.responseHeaders],
-            ["Error", data.error],
-          ].map(([title, value]) => (
-            <Stack gap="xs" key={title}>
-              <Text fw={600} size="sm">
-                {title}
-              </Text>
-              <Code block className="ai-usage-payload">
-                {value == null
-                  ? "Not available"
-                  : JSON.stringify(value, null, 2)}
-              </Code>
-            </Stack>
-          ))}
-        </>
-      )}
-    </Stack>
-  );
-}
-
-function CallLogs({ profile, filters }) {
-  const [outcome, setOutcome] = useState("");
-  const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState(null);
-  const resource = useResource(
-    `/profiles/${profile}/ai-calls?${queryString({ ...utcQuery(filters), outcome, page, pageSize: 20 })}`,
-  );
-  return (
-    <Stack gap="md">
-      <Group justify="space-between" align="end">
-        <Stack gap={2}>
-          <Group gap="xs">
-            <Text fw={600}>API calls</Text>
-            {resource.data && (
-              <Text size="sm" c="dimmed" className="ai-usage-number">
-                {number(resource.data.total)}
-              </Text>
-            )}
-          </Group>
-          <Text size="xs" c="dimmed">
-            Each provider attempt is logged, including retries and tool
-            follow-ups.
-          </Text>
-        </Stack>
-        <Select
-          label="Result"
-          aria-label="Filter API calls by result"
-          w={160}
-          value={outcome}
-          allowDeselect={false}
-          data={[
-            { value: "", label: "All results" },
-            { value: "success", label: "Success" },
-            { value: "error", label: "Error" },
-            { value: "pending", label: "Pending" },
-          ]}
-          onChange={(value) => {
-            setOutcome(value ?? "");
-            setPage(1);
-          }}
-        />
-      </Group>
-      <ResourceState {...resource} onRetry={resource.refresh} />
-      {resource.data && (
-        <>
-          {resource.data.items.length ? (
-            <Table.ScrollContainer minWidth={800}>
-              <Table verticalSpacing="sm" highlightOnHover>
-                <Table.Thead>
-                  <Table.Tr>
-                    {[
-                      "Started",
-                      "Provider / model",
-                      "Result",
-                      "Tokens",
-                      "Duration",
-                      "Attempt",
-                      "Details",
-                    ].map((label) => (
-                      <Table.Th key={label}>{label}</Table.Th>
-                    ))}
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {resource.data.items.map((item) => (
-                    <Table.Tr key={item.id}>
-                      <Table.Td>
-                        <Text size="xs">{dateLabel(item.startedAt)}</Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm" fw={500}>
-                          {item.model || item.operation}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {item.provider}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Badge
-                          color={outcomeColor(item.outcome)}
-                          variant="light"
-                          size="sm"
-                        >
-                          {item.outcome}
-                        </Badge>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm" className="ai-usage-number">
-                          {item.totalTokens == null
-                            ? "—"
-                            : number(item.totalTokens)}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="xs">
-                          {item.durationMs == null
-                            ? "—"
-                            : `${number(item.durationMs)} ms`}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm">{item.attempt}</Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Button
-                          variant="subtle"
-                          size="xs"
-                          leftSection={<IconEye size={14} />}
-                          onClick={() => setSelected(item.id)}
-                          aria-label={`View API call ${item.id}`}
-                        >
-                          View
-                        </Button>
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            </Table.ScrollContainer>
-          ) : (
-            <Empty>
-              No API calls match these filters. New calls appear after tracking
-              is enabled.
-            </Empty>
-          )}
-          <Group justify="flex-end">
-            <Pagination
-              total={Math.max(1, Math.ceil(resource.data.total / 20))}
-              value={page}
-              onChange={setPage}
-              size="sm"
-            />
-          </Group>
-        </>
-      )}
-      <Drawer
-        opened={selected !== null}
-        onClose={() => setSelected(null)}
-        title="AI API call details"
-        position="right"
-        size="xl"
-      >
-        {selected !== null && (
-          <CallDetail
-            key={`${profile}:${selected}`}
-            profile={profile}
-            id={selected}
-          />
-        )}
-      </Drawer>
-    </Stack>
-  );
-}
-
 export default function AiUsageSection({ profile }) {
   const [filters, setFilters] = useState(() => ({
     ...dateRange(7),
@@ -389,7 +150,6 @@ export default function AiUsageSection({ profile }) {
   }));
   const [draft, setDraft] = useState(filters);
   const [period, setPeriod] = useState("7");
-  const [revision, setRevision] = useState(0);
   const resource = useResource(
     `/profiles/${profile}/ai-usage?${queryString(utcQuery(filters))}`,
   );
@@ -402,14 +162,10 @@ export default function AiUsageSection({ profile }) {
     draft.to > dates.to;
   const data = resource.data;
   const totals = data?.totals;
-  function refresh() {
-    resource.refresh();
-    setRevision((value) => value + 1);
-  }
   return (
     <Section
-      title="Token usage & API calls"
-      description="Usage reported in Hellbot's API responses. Logs and token history are retained for 30 days, starting when tracking is enabled."
+      title="Token usage"
+      description="Usage reported in Hellbot's API responses. Token history is retained for 30 days, starting when tracking is enabled."
     >
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
         <Select
@@ -514,7 +270,7 @@ export default function AiUsageSection({ profile }) {
           <Button
             variant="default"
             leftSection={<IconRefresh size={15} />}
-            onClick={refresh}
+            onClick={resource.refresh}
           >
             Refresh
           </Button>
@@ -522,7 +278,7 @@ export default function AiUsageSection({ profile }) {
             disabled={invalid}
             onClick={() => {
               setFilters({ ...draft });
-              refresh();
+              resource.refresh();
             }}
           >
             Calculate usage
@@ -593,11 +349,6 @@ export default function AiUsageSection({ profile }) {
           )}
         </Stack>
       )}
-      <CallLogs
-        key={`${profile}:${queryString(filters)}:${revision}`}
-        profile={profile}
-        filters={filters}
-      />
     </Section>
   );
 }
