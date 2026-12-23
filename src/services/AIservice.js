@@ -302,7 +302,6 @@ module.exports = {
               channel: toolOptions.channel,
               guild: toolOptions.guild || toolOptions.channel.guild,
               user: toolOptions.user,
-              confirmDeletions: Boolean(toolOptions.confirmDeletion),
               interaction: toolOptions.interaction,
               toolSet,
               messageIds: toolTraceMessageIds,

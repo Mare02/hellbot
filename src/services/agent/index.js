@@ -21,7 +21,6 @@ function createAgentRun({
   messageIds,
   taskId,
   request,
-  confirmDeletions = false,
   allowToolLoading = true,
 }) {
   const hasServerTools = Object.values(toolSet.toolGroups).some((names) =>
@@ -84,7 +83,7 @@ function createAgentRun({
 
   return {
     toolHandlers,
-    prompt: [loader && agentToolLoadingPrompt(), planningEnabled && agentPlanPrompt({ confirmDeletions })]
+    prompt: [loader && agentToolLoadingPrompt(), planningEnabled && agentPlanPrompt()]
       .filter(Boolean)
       .join('\n\n'),
 

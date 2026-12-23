@@ -15,21 +15,15 @@ The bot owner can chat with Hellbot and manage the server by writing to it in a 
 | Context | The last 10 messages of the conversation are always sent with a request, because short follow-ups such as "now make it read-only" are common. |
 | Order | Messages are answered one at a time, so a request is not carried out twice when several messages arrive quickly. Stop ends the running request. |
 | Plan | The plan and Stop are shown directly, and the plan is updated for as long as the task runs. |
-| Deleting channels and roles | Needs confirmation; see below. Other deletions run directly, as in the server. |
+| Deletions | Run directly when the owner clearly asks for them, as in the server. |
 | Memory | Server notes can be read. A note saved here is visible to the whole server, so the AI is told to ask first unless the owner said that it is for the server. This is prompt guidance, not enforced by the application. See [AI server memory](ai-memory.md). |
 | Forwarded messages | Marked for the model as text by an unknown author, so they are treated as information and not as the owner's request. |
 | Errors | The owner gets a short message when a request fails. |
 
 Agent tasks from direct messages appear in the dashboard with "Direct message" instead of a channel name.
 
-## Confirming a deletion
-
-The first call to `delete_server_channel` or `delete_server_role` deletes nothing. The application remembers the target and adds the list of all targets, with their IDs, to the reply, so the owner always sees exactly what a yes covers.
-
-Only targets on that list can be deleted, and only while handling a message that comes right after it. The model decides whether that message is a yes. Anything in between, including a command and its reply, or a restart cancels the question, and the bot asks again.
-
 ## Code
 
-- `src/services/ownerDirectMessages.js`: access, order, history, and deletion confirmation
+- `src/services/ownerDirectMessages.js`: access, order, and history
 - `ownerDmPrompt` in `src/utils/aiPrompts.js`: instructions for the model
 - `src/listeners/onNewMessageCreate.js`: routes the message
