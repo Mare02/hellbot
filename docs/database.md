@@ -80,9 +80,6 @@ sequential version and filename to `MIGRATIONS` in `migrate.js`. Do not modify a
 already applied migration. The schema changes and migration version are committed
 together. A checkout older than the database schema refuses to initialize it.
 
-See the [architecture plan](plans/hellbot-dashboard.md) for the table definitions
-and subsequent configuration work.
-
 ## Initial configuration import
 
 Task 2 adds strict Zod validation, per-profile defaults, and an
