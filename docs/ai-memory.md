@@ -70,7 +70,7 @@ When it refuses, the AI does not call the tool and gives the member a short reas
 
 ## Limits
 
-- Each response allows up to five tool-call rounds. Returned tool calls execute sequentially, including when a provider returns multiple calls in one round; this limits rounds, not the total number of individual calls in a batch.
+- Each response allows up to 50 tool-call rounds. Returned tool calls execute sequentially, including when a provider returns multiple calls in one round; this limits rounds, not the total number of individual calls in a batch.
 - Search uses Unicode word matching, not embeddings or semantic similarity. A short query containing the important names/terms works best. An empty query returns the most recently updated accessible entries.
 - Task searches filter by category and task status; task listings use `kind=task`, `status=open`, and an empty query.
 - A search returns up to 10 entries (5 by default).

@@ -68,7 +68,7 @@ function createAgentTaskStore(database, { secretProvider = () => ({}) } = {}) {
   }
 
   function toTask({ stepsJson, ...row }) {
-    return { ...row, steps: JSON.parse(stepsJson) };
+    return sanitize({ ...row, steps: JSON.parse(stepsJson) });
   }
 
   return {
@@ -164,10 +164,9 @@ function createAgentTaskStore(database, { secretProvider = () => ({}) } = {}) {
         detail_json AS detailJson FROM agent_task_events WHERE task_id = ? ORDER BY id`
         )
         .all(row.id)
-        .map(({ detailJson, ...event }) => ({
-          ...event,
-          detail: detailJson ? JSON.parse(detailJson) : null,
-        }));
+        .map(({ detailJson, ...event }) =>
+          sanitize({ ...event, detail: detailJson ? JSON.parse(detailJson) : null })
+        );
       const calls = database
         .prepare(
           `SELECT id, provider, model, attempt, started_at AS startedAt, duration_ms AS durationMs,

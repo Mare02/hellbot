@@ -20,14 +20,14 @@ Everyone else, `freewill`, `sumchat`, and scheduled jobs use the plain tool loop
 | Plan | For multi-step requests the model calls `update_plan`. The application keeps the steps; the model can close them but cannot remove them. Skipped and blocked steps need a reason. |
 | Finish check | If the model tries to finish with open steps or returns an empty response, it is told to continue. After three reminders without a closed step, its answer is accepted and the progress message shows the open steps. A task with open or blocked steps is never reported as finished. |
 | Progress message | The plan is posted in the channel and edited as steps close. The requester can press Stop. A tool that is already running finishes first. |
-| Deletion approval | While a plan is active, every `delete_server_*` call waits up to two minutes for the requester's approval in the channel where the task started. A single deletion without a plan runs directly, as before. |
+| Deletion approval | While a plan is active, each `delete_server_*` call waits up to two minutes for the requester's approval in the channel where the task started, unless they already chose **Allow all deletions in this task**. Deletions without a plan, usually requests with one or two actions, run directly, as before. |
 | Provider errors | While a plan is active, rate limits and 5xx errors that outlast the normal retries wait 20 and then 40 seconds before the task fails. |
 
 The limit of 50 tool rounds per request still applies.
 
 ## Task log
 
-Every agent run that calls a tool is stored in SQLite (`agent_tasks` and `agent_task_events`, migration 010) and shown in the dashboard under **Agent tasks**. Plain conversation leaves no entry.
+Every agent run that calls a tool is stored in SQLite (`agent_tasks` and `agent_task_events`, migration 010) and shown in the dashboard under **AI → Agent tasks**. Plain conversation leaves no entry.
 
 A task shows the request, who asked and where, its result, plan steps, reply, token usage, and a timeline of AI calls, tool calls with arguments and results, approvals, reminders, provider waits, and Stop. AI calls come from `ai_api_calls`, where `run_id` equals the task ID.
 
@@ -50,11 +50,15 @@ Tasks are kept for 30 days. Known secrets and credential fields are redacted, an
 
 Disable `load_tools` and `update_plan` in the dashboard. With both disabled, requests are identical to the plain tool loop.
 
-Saving any setting in the dashboard stores these two tool names in the profile. Code from before this feature rejects unknown tool names and will not start with that configuration. Before going back to such code, remove them from the database in use:
+Saving any setting in the dashboard stores these two tool names in the profile. Code from before this feature rejects unknown tool names and also refuses schema version 10, so it will not start with this database. To go back to such code, stop the bot and dashboard, back up the database, and run the following. It deletes the agent task log:
 
 ```sql
 UPDATE profile_configs
 SET config_json = json_remove(config_json, '$.ai.tools.load_tools', '$.ai.tools.update_plan');
+DROP TABLE agent_task_events;
+DROP TABLE agent_tasks;
+DROP INDEX ai_api_calls_run_idx;
+PRAGMA user_version = 9;
 ```
 
 ## Code

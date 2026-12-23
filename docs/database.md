@@ -137,7 +137,7 @@ UTC series, `GET /profiles/:env/ai-calls` for paginated metadata and
 `GET /profiles/:env/ai-calls/:id` for the sanitized payload detail. Summary/list
 filters include ISO date-time `from`/`to`, `provider` and `model`; list also accepts
 `outcome`, `page` and `pageSize` (1–100). The default date window is the last 30 UTC
-calendar days including today. Ranges are limited to 366 days and daily summary
+calendar days including today. Summary ranges are limited to 366 days and daily summary
 series include zero-use days. Records older than retention remain unavailable
 even when a broader range is selected. `missingUsageCalls` counts successful
 chat completion calls missing any input, output or total token count. Provider

@@ -96,11 +96,6 @@ function createAiUsageStore(database, { secretProvider = () => ({}) } = {}) {
       ? new Date(filters.from).toISOString()
       : new Date(new Date(`${today}T00:00:00.000Z`).getTime() - 29 * DAY_MS).toISOString();
     const to = filters.to ? new Date(filters.to).toISOString() : `${today}T23:59:59.999Z`;
-    if (from > to || new Date(to) - new Date(from) > 366 * DAY_MS) {
-      const error = new Error('AI usage range must be ordered and at most 366 days.');
-      error.status = 400;
-      throw error;
-    }
     const clauses = [
       'p.env = @profile',
       'c.started_at >= @from',
@@ -162,6 +157,11 @@ function createAiUsageStore(database, { secretProvider = () => ({}) } = {}) {
     },
     summary(profile, input) {
       const { from, to, params, where } = filtersFor(profile, input);
+      if (from > to || new Date(to) - new Date(from) > 366 * DAY_MS) {
+        const error = new Error('AI usage range must be ordered and at most 366 days.');
+        error.status = 400;
+        throw error;
+      }
       const totals = database
         .prepare(
           `SELECT COUNT(*) AS calls,
