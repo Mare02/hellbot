@@ -132,7 +132,7 @@ with the values it already captured.
 ## Chat
 
 The bot's picture in the bottom right corner opens a resizable sidebar where the owner talks to Hellbot and manages the
-server. See [dashboard chat](dashboard-chat.md).
+server.
 
 ## Agent tasks
 

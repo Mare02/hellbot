@@ -6,7 +6,7 @@ The agent layer helps Hellbot finish requests that need several server actions. 
 
 All of these must be true:
 
-- The request is a mention, a reply to Hellbot, or `askai` in the configured server, or an [owner direct message](owner-direct-messages.md). [Dashboard chat](dashboard-chat.md) always uses the layer, because Stop and progress depend on it.
+- The request is a mention, a reply to Hellbot, or `askai` in the configured server, or an owner direct message. Dashboard chat always uses the layer, because Stop and progress depend on it.
 - The requester can use guild management tools (the bot owner or a user in `guildToolUserIds`).
 - `update_plan` or `load_tools` is enabled in the dashboard under AI tools → Agent.
 

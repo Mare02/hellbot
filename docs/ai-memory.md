@@ -2,7 +2,7 @@
 
 Hellbot exposes `search_memory`, `save_memory`, `update_memory`, and `forget_memory` to the existing AI tool loop. The prompt tells the AI to look things up only when the answer could be specific to the server or the conversation. General knowledge questions, greetings, banter, statements, and obvious rhetorical questions skip both read tools. Saved notes are added to the conversation only when a tool call returns them. The model interprets natural requests such as “remember that game night is Friday” or “forget the old game night schedule.” There are no additional Discord commands.
 
-Memory is available in mentions, replies to Hellbot, and `askai` (including its slash command). Random `freewill` participation and scheduled jobs do not receive memory tools. In direct messages only the bot owner receives them, for the configured server; see [owner direct messages](owner-direct-messages.md).
+Memory is available in mentions, replies to Hellbot, and `askai` (including its slash command). Random `freewill` participation and scheduled jobs do not receive memory tools. In direct messages only the bot owner receives them, for the configured server.
 
 ## Storage
 
