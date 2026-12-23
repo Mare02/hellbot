@@ -1,6 +1,6 @@
 # Hellbot chat u dashboardu — plan
 
-**Status:** predlog, proveren prema kodu 23.12.2026. Ništa nije implementirano.
+**Status:** prva verzija je implementirana; opis je u [dashboard chat](../dashboard-chat.md). [Drugi deo](#drugi-deo-konfiguracija) nije započet.
 
 ## Cilj
 

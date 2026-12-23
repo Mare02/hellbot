@@ -11,6 +11,7 @@ const { notifyBots, requestBot } = require('../../services/ipc');
 const { readLogs, withLogContext } = require('../../services/logging');
 const { createOriginCheck } = require('../middleware/origin');
 const { checkKey } = require('./checkKey');
+const { createChatRoutes } = require('./chats');
 const { getProfile } = require('../../services/config/runtime');
 const { profileEnvSchema } = require('../../services/config/schema');
 const toolRegistry = require('../../data/aiToolRegistry');
@@ -55,7 +56,7 @@ function getGuildFeatures(config, profile, guildId) {
     .map(([feature]) => feature);
 }
 
-function createApi(database, port, { onSecretsChanged = () => {} } = {}) {
+function createApi(database, port, { liveChats, onSecretsChanged = () => {} }) {
   const router = express.Router();
   const profile = getProfile();
   const configs = createConfigStore(database);
@@ -99,6 +100,7 @@ function createApi(database, port, { onSecretsChanged = () => {} } = {}) {
     next();
   });
 
+  router.use('/chats', createChatRoutes(liveChats));
   router.get('/profiles', (request, response) => {
     response.json({
       profile,

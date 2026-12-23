@@ -1,0 +1,23 @@
+.chat-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-request {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+}
+
+.chat-tools > summary {
+  cursor: pointer;
+}
+
+/* Smaller text makes iOS zoom the page when the field is focused. */
+@media (pointer: coarse) {
+  .chat-input {
+    font-size: 16px;
+  }
+}

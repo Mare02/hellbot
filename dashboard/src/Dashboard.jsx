@@ -11,6 +11,7 @@ import {
   Text,
   Title,
 } from '@mantine/core';
+import { IconMessage } from '@tabler/icons-react';
 import { api } from './api';
 import LazyContent from './LazyContent';
 import { useResource } from './useResource';
@@ -23,6 +24,7 @@ const LogsPage = lazy(() => import('./pages/LogsPage'));
 const SecretsPage = lazy(() => import('./pages/SecretsPage'));
 const CodeUpdatesPage = lazy(() => import('./pages/CodeUpdatesPage'));
 const DeploysPage = lazy(() => import('./pages/DeploysPage'));
+const ChatSidebar = lazy(() => import('./ChatSidebar'));
 
 export default function Dashboard() {
   const profiles = useResource('/profiles');
@@ -32,6 +34,8 @@ export default function Dashboard() {
   const routerNavigate = useNavigate();
   const page = Object.keys(pages).find((key) => pages[key].slug === slug) || 'overview';
   const [mobileOpened, setMobileOpened] = useState(false);
+  const [chatOpened, setChatOpened] = useState(false);
+  const [chatRequested, setChatRequested] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [pending, setPending] = useState(false);
   const [profileSyncing, setProfileSyncing] = useState(false);
@@ -79,6 +83,15 @@ export default function Dashboard() {
     routerNavigate(`/${pages[next].slug}`);
     setMobileOpened(false);
   }
+  function toggleChat() {
+    setChatRequested(true);
+    setChatOpened((value) => !value);
+  }
+  function openAgentTasks() {
+    if (page !== 'ai' && !leave()) return;
+    routerNavigate(`/${pages.ai.slug}?tab=tasks`);
+    if (window.matchMedia('(max-width: 74.99em)').matches) setChatOpened(false);
+  }
   const current = pages[page];
   const selected = profiles.data?.profiles.find((item) => item.env === profile);
   async function syncProfile() {
@@ -96,6 +109,11 @@ export default function Dashboard() {
   return (
     <AppShell
       navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !mobileOpened } }}
+      aside={{
+        width: 360,
+        breakpoint: 'lg',
+        collapsed: { mobile: !chatOpened, desktop: !chatOpened },
+      }}
       padding={{ base: 'md', sm: 'xl' }}
     >
       <SidebarNavigation
@@ -119,14 +137,26 @@ export default function Dashboard() {
                 aria-label="Toggle navigation"
               />
             </Group>
-            <Stack gap={4}>
-              <Title order={1} size="h2">
-                {current.title}
-              </Title>
-              <Text size="sm" c="dimmed">
-                {current.description}
-              </Text>
-            </Stack>
+            <Group justify="space-between" align="start" wrap="nowrap">
+              <Stack gap={4}>
+                <Title order={1} size="h2">
+                  {current.title}
+                </Title>
+                <Text size="sm" c="dimmed">
+                  {current.description}
+                </Text>
+              </Stack>
+              <Button
+                variant="default"
+                size="xs"
+                flex="none"
+                leftSection={<IconMessage size={16} />}
+                aria-expanded={chatOpened}
+                onClick={toggleChat}
+              >
+                Chat
+              </Button>
+            </Group>
             {profileSyncError && (
               <Alert
                 color="red"
@@ -199,6 +229,17 @@ export default function Dashboard() {
           </Stack>
         </Container>
       </AppShell.Main>
+      <AppShell.Aside className="hellbot-sidebar" inert={!chatOpened}>
+        {chatRequested && (
+          <LazyContent>
+            <ChatSidebar
+              opened={chatOpened}
+              onClose={() => setChatOpened(false)}
+              onOpenTasks={openAgentTasks}
+            />
+          </LazyContent>
+        )}
+      </AppShell.Aside>
     </AppShell>
   );
 }

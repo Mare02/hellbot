@@ -12,6 +12,7 @@ const MIGRATIONS = [
   { version: 8, file: '008RemoveLogoutMessage.sql' },
   { version: 9, file: '009GuildActivity.sql' },
   { version: 10, file: '010AgentTasks.sql' },
+  { version: 11, file: '011DashboardChats.sql' },
 ];
 
 function migrateDatabase(database) {

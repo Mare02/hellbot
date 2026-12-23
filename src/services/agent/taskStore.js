@@ -47,6 +47,10 @@ function createAgentTaskStore(database, { secretProvider = () => ({}) } = {}) {
   const interruptTasks = database.prepare(`
     UPDATE agent_tasks SET status = 'interrupted' WHERE status = 'running' AND profile_id = ?
   `);
+  const findSteps = database.prepare('SELECT steps_json FROM agent_tasks WHERE id = ?').pluck();
+  const findTools = database.prepare(
+    "SELECT name, outcome FROM agent_task_events WHERE task_id = ? AND type = 'tool' ORDER BY id"
+  );
   const removeExpired = database.prepare('DELETE FROM agent_tasks WHERE started_at < ?');
   let lastCleanup = 0;
 
@@ -149,6 +153,12 @@ function createAgentTaskStore(database, { secretProvider = () => ({}) } = {}) {
         .all({ ...params, limit: filters.pageSize, offset: (filters.page - 1) * filters.pageSize })
         .map(toTask);
       return { items, total, page: filters.page, pageSize: filters.pageSize };
+    },
+    // Small enough to send on every change. The stored values are already sanitized.
+    progress(id) {
+      const steps = findSteps.get(id);
+      if (!steps) return null;
+      return { steps: JSON.parse(steps), tools: findTools.all(id) };
     },
     detail(profile, id) {
       const row = database

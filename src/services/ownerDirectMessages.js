@@ -2,10 +2,9 @@ const { ChannelType } = require('discord.js');
 const config = require('../utils/config');
 const { ownerDmPrompt } = require('../utils/aiPrompts');
 const { sendDiscordContent } = require('../utils/discordMessages');
-const { isGuildEnabled } = require('../utils/guildAccess');
 const { isPlanMessage } = require('./agent/discordUi');
-const { getTargetGuildId } = require('./ai-tools/guild/access');
 const { formatMessageContext } = require('./chatContext');
+const { fetchManagedGuild } = require('./managedGuild');
 
 const HISTORY_LENGTH = 10;
 const HISTORY_FETCH_LIMIT = 50;
@@ -20,17 +19,6 @@ function isOwnerDirectMessage(message) {
     message.channel.type === ChannelType.DM &&
     message.author.id === config.owner.id
   );
-}
-
-async function fetchManagedGuild(client) {
-  const guildId = getTargetGuildId();
-  if (!isGuildEnabled(guildId)) return null;
-  try {
-    return await client.guilds.fetch(guildId);
-  } catch (error) {
-    console.error('Could not load the server for an owner direct message:', error);
-    return null;
-  }
 }
 
 // Newest first, without owner messages that are still waiting for their own answer.

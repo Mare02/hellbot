@@ -5,7 +5,9 @@ const path = require('node:path');
 const { initializeDatabase } = require('../services/database');
 const { createSecretStore } = require('../services/config/secrets');
 const { installConsoleLogging } = require('../services/logging');
+const { getProfile } = require('../services/config/runtime');
 const { createApi } = require('./api');
+const { createLiveChats } = require('./liveChats');
 
 const app = express();
 const dashboardDist = path.resolve(__dirname, '../../dashboard/dist');
@@ -23,6 +25,7 @@ if (serveStatic && !fs.existsSync(indexPath)) {
 
 const database = initializeDatabase();
 let sensitiveKeys = {};
+let liveChats;
 const cleanupLogging = installConsoleLogging({
   database,
   profile: 'dashboard',
@@ -46,7 +49,8 @@ try {
     );
     next();
   });
-  app.use('/api', createApi(database, port, { onSecretsChanged: refreshSecrets }));
+  liveChats = createLiveChats(database, getProfile());
+  app.use('/api', createApi(database, port, { liveChats, onSecretsChanged: refreshSecrets }));
   if (serveStatic) {
     app.use(express.static(dashboardDist));
     app.use((request, response, next) => {
@@ -76,5 +80,10 @@ server.on('close', () => {
   if (database.open) database.close();
   cleanupLogging();
 });
-process.once('SIGINT', () => server.close());
-process.once('SIGTERM', () => server.close());
+function shutdown() {
+  liveChats.close();
+  server.close();
+  server.closeAllConnections();
+}
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

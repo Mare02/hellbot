@@ -244,6 +244,7 @@ function createServerGuildToolSet({ channel, guild, user, promptImageUrl } = {})
           || typeof sourceAttachmentId !== 'string' || !/^\d{17,20}$/.test(sourceAttachmentId)) {
           throw new Error('Provide valid message and attachment IDs from get_chat_context.');
         }
+        if (!channel.messages) throw new Error('This conversation has no Discord attachments. Ask for an image link and use icon_url.');
         const sourceMessage = await channel.messages.fetch({ message: sourceMessageId, force: true });
         if (channel.guild && sourceMessage.guildId !== guild.id) throw new Error('The source message is not in the configured server.');
         const sourceAttachment = getMessageContent(sourceMessage).attachments

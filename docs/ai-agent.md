@@ -6,7 +6,7 @@ The agent layer helps Hellbot finish requests that need several server actions. 
 
 All of these must be true:
 
-- The request is a mention, a reply to Hellbot, or `askai` in the configured server, or an [owner direct message](owner-direct-messages.md).
+- The request is a mention, a reply to Hellbot, or `askai` in the configured server, or an [owner direct message](owner-direct-messages.md). [Dashboard chat](dashboard-chat.md) always uses the layer, because Stop and progress depend on it.
 - The requester can use guild management tools (the bot owner or a user in `guildToolUserIds`).
 - `update_plan` or `load_tools` is enabled in the dashboard under AI tools → Agent.
 
@@ -50,12 +50,14 @@ Tasks are kept for 30 days. Known secrets and credential fields are redacted, an
 
 Disable `load_tools` and `update_plan` in the dashboard. With both disabled, requests are identical to the plain tool loop.
 
-Saving any setting in the dashboard stores these two tool names in the profile. Code from before this feature rejects unknown tool names and also refuses schema version 10, so it will not start with this database. To go back to such code, stop the bot and dashboard, back up the database, and run the following. It deletes the agent task log:
+Saving any setting in the dashboard stores these two tool names in the profile. Code from before this feature rejects unknown tool names and also refuses schema versions 10 and later, so it will not start with this database. To go back to such code, stop the bot and dashboard, back up the database, and run the following. It deletes the agent task log and all dashboard chats:
 
 ```sql
 UPDATE profile_configs
 SET config_json = json_remove(config_json, '$.ai.tools.load_tools', '$.ai.tools.update_plan',
   '$.features.ownerDirectMessages');
+DROP TABLE chat_messages;
+DROP TABLE chats;
 DROP TABLE agent_task_events;
 DROP TABLE agent_tasks;
 DROP INDEX ai_api_calls_run_idx;

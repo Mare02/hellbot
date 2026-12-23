@@ -8,6 +8,7 @@ let client;
 let closeIpc;
 let stopJobs;
 let cleanupLogging;
+let dashboardChat;
 let stopping = false;
 
 async function shutdown() {
@@ -15,6 +16,7 @@ async function shutdown() {
   stopping = true;
   try {
     stopJobs?.();
+    dashboardChat?.interruptReply();
     await client?.destroy();
   } finally {
     try {
@@ -40,16 +42,21 @@ async function start() {
   }
   const { getInstance, getLoginPromise } = require('./client');
   runtime.agentTasks.interruptRunning(profile);
+  runtime.chats.interruptAll(profile);
   client = getInstance();
   const listeners = require('./listeners');
   const { startJobs } = require('./kernel');
+  dashboardChat = require('./services/dashboardChat');
   const Bugsnag = require('@bugsnag/js');
   if (process.env.BUGSNAG_API_KEY) Bugsnag.start({ apiKey: process.env.BUGSNAG_API_KEY });
 
   client.on('clientReady', () => console.info('Discord bot connected', { profile }));
   Object.values(listeners).forEach((listener) => listener(client));
   stopJobs = startJobs(client, runtime);
-  closeIpc = await startBotIpc(runtime, () => client.isReady(), () => stopJobs?.getStatus() || []);
+  closeIpc = await startBotIpc(runtime, () => client.isReady(), () => stopJobs?.getStatus() || [], {
+    startReply: (id, onChange) => dashboardChat.startReply(id, { client, onChange }),
+    stopReply: dashboardChat.stopReply,
+  });
   process.once('SIGINT', () =>
     shutdown().catch(() => {
       process.exitCode = 1;

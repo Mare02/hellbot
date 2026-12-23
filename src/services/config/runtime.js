@@ -6,6 +6,7 @@ const { profileEnvSchema } = require('./schema');
 const { createAiUsageStore } = require('../aiUsage/store');
 const { createAgentTaskStore } = require('../agent/taskStore');
 const { createGuildActivityStore } = require('../guildActivityStore');
+const { createChatStore } = require('../dashboardChat/store');
 
 let runtime;
 
@@ -70,6 +71,7 @@ function initializeRuntimeConfig() {
         secretProvider: () => [state.secrets, secrets.readAll()],
       }),
       guildActivity: createGuildActivityStore(database),
+      chats: createChatStore(database),
       get snapshot() {
         return state.config;
       },

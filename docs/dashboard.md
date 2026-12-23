@@ -129,6 +129,11 @@ settings include random reply probability, scheduled job cron strings and presen
 rotation interval. Job changes reschedule affected tasks. In-flight work may finish
 with the values it already captured.
 
+## Chat
+
+**Chat** next to the page title opens a sidebar where the owner talks to Hellbot and manages the
+server. See [dashboard chat](dashboard-chat.md).
+
 ## Agent tasks
 
 The **Agent tasks** tab lists AI requests that used tools through the

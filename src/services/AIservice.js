@@ -273,7 +273,7 @@ function validatePrompt(userPrompt) {
 
 module.exports = {
   usePrompt: (userPrompt, systemPrompt, imageUrl, responseFormat, toolOptions = {}) => {
-    const runId = randomUUID();
+    const runId = toolOptions.runId || randomUUID();
     return withAiCallContext({ runId }, async () => {
       const prompt = validatePrompt(userPrompt);
       const provider = config.currentAiProvider;
@@ -309,6 +309,8 @@ module.exports = {
               request: prompt,
               // Groq rejects a whole response that calls a tool missing from the request.
               allowToolLoading: provider !== 'groq',
+              signal: toolOptions.signal,
+              onChange: toolOptions.onProgress,
             })
           : null;
       const effectiveSystemPrompt = shouldEnableTools
@@ -350,7 +352,8 @@ module.exports = {
 
       const toolOutcomes = [];
       try {
-        const data = await createCompletion(request, provider);
+        const send = () => createCompletion(request, provider);
+        const data = await (agent ? agent.complete(send) : send());
         const answer = toolSet
           ? await executeToolCalls(
               request,
@@ -372,6 +375,7 @@ module.exports = {
         const fallback = agent?.lastAnswer || toolFallbackResponse(toolOutcomes, error);
         await agent?.finish({ reply: fallback, error });
         if (!fallback) throw error;
+        toolOptions.onError?.(error);
         console.error('AI response failed after tool calls:', error);
         return fallback;
       }
