@@ -4,15 +4,30 @@ const { agentPlanPrompt, agentToolLoadingPrompt } = require('../../utils/aiPromp
 const { createPlan, updatePlanDefinition } = require('./plan');
 const { createToolLoader } = require('./toolGroups');
 const { createProgressCard, askForApproval } = require('./discordUi');
+const { createTaskLog } = require('./taskLog');
 
 const MAX_REMINDERS = 3;
 const RETRY_DELAYS_MS = [20000, 40000];
 const RETRYABLE_STATUSES = [429, 500, 502, 503, 504];
 const DELETION_PREFIX = 'delete_server_';
+const CARD_TITLES = {
+  completed: 'Finished',
+  incomplete: 'Not everything could be finished',
+  stopped: 'Stopped',
+  failed: 'Stopped because of an error',
+};
 
 // Adds planning, on-demand tools, progress, and deletion approval to one AI tool loop.
 // Returns null when the requester has no server management tools or the layer is disabled.
-function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading = true }) {
+function createAgentRun({
+  channel,
+  user,
+  toolSet,
+  messageIds,
+  taskId,
+  request,
+  allowToolLoading = true,
+}) {
   const hasServerTools = Object.values(toolSet.toolGroups).some((names) =>
     names.some((name) => isToolEnabled(name))
   );
@@ -21,6 +36,7 @@ function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading =
   if (!hasServerTools || (!planningEnabled && !loadingEnabled)) return null;
 
   const plan = createPlan();
+  const log = createTaskLog({ id: taskId, channel, user, request });
   const loader = loadingEnabled
     ? createToolLoader(toolSet.toolDefinitions, toolSet.toolGroups)
     : null;
@@ -33,7 +49,10 @@ function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading =
     channel,
     user,
     messageIds,
-    onStop: () => stopController.abort(),
+    onStop: () => {
+      if (!stopController.signal.aborted) log.event({ type: 'stop' });
+      stopController.abort();
+    },
   });
   let reminders = 0;
   let deletionsApproved = false;
@@ -45,6 +64,7 @@ function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading =
     const openBefore = plan.openSteps().length;
     const result = plan.update(args);
     if (plan.openSteps().length < openBefore) reminders = 0;
+    log.steps(plan.details());
     await card.show(renderCard('Working on it'));
     return result;
   }
@@ -52,6 +72,7 @@ function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading =
   // Returns the approval message ID, so "delete recent messages" ignores anything posted later.
   async function approveDeletion(toolName, args) {
     if (!plan.active || deletionsApproved) return undefined;
+    const askedAt = Date.now();
     const { answer, messageId } = await askForApproval({
       channel,
       user,
@@ -59,6 +80,13 @@ function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading =
       signal,
       toolName,
       args,
+    });
+    log.event({
+      type: 'approval',
+      name: toolName,
+      outcome: signal.aborted ? 'stopped' : answer,
+      startedAt: askedAt,
+      durationMs: Date.now() - askedAt,
     });
     if (signal.aborted) throw new Error('The user stopped this task.');
     if (answer === 'approve_all') deletionsApproved = true;
@@ -121,6 +149,12 @@ function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading =
             RETRYABLE_STATUSES.includes(error.status) &&
             attempt < RETRY_DELAYS_MS.length;
           if (!canRetry) throw error;
+          log.event({
+            type: 'wait',
+            outcome: String(error.status),
+            durationMs: RETRY_DELAYS_MS[attempt],
+            detail: { reason: error.message },
+          });
           await Promise.race([delay(RETRY_DELAYS_MS[attempt]), stopped]);
           if (signal.aborted) return null;
         }
@@ -134,6 +168,11 @@ function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading =
       if ((hasAnswer && !openSteps.length) || reminders >= MAX_REMINDERS) return null;
       reminders += 1;
       if (hasAnswer) lastAnswer = answer;
+      log.event({
+        type: 'reminder',
+        outcome: openSteps.length ? 'open_steps' : 'empty_response',
+        detail: hasAnswer ? { heldAnswer: answer } : null,
+      });
       if (!openSteps.length) {
         return '[Automatic check] Your last response was empty or contained an invalid tool call. Continue the request, or write the final reply if it is finished.';
       }
@@ -145,14 +184,24 @@ function createAgentRun({ channel, user, toolSet, messageIds, allowToolLoading =
     stoppedReply: () =>
       `Stopped. ${plan.size - plan.openSteps().length} of ${plan.size} steps were closed before that.`,
 
-    async finish({ failed = false } = {}) {
-      if (!plan.active) return;
-      let title = 'Finished';
-      if (signal.aborted) title = 'Stopped';
-      else if (plan.openSteps().length) {
-        title = failed ? 'Stopped because of an error' : 'Ended with open steps';
-      }
-      await card.close(renderCard(title));
+    recordTool({ name, args, result, success, startedAt }) {
+      log.event({
+        type: 'tool',
+        name,
+        outcome: success ? 'success' : 'error',
+        startedAt,
+        durationMs: Date.now() - startedAt,
+        detail: { arguments: args, result },
+      });
+    },
+
+    async finish({ reply, error } = {}) {
+      let status = 'completed';
+      if (signal.aborted) status = 'stopped';
+      else if (error && (!plan.active || plan.openSteps().length)) status = 'failed';
+      else if (plan.openSteps().length || plan.hasBlocked()) status = 'incomplete';
+      log.finish({ status, reply, error: error?.message });
+      if (plan.active) await card.close(renderCard(CARD_TITLES[status]));
     },
   };
 }

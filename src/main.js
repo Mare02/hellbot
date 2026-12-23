@@ -39,6 +39,7 @@ async function start() {
     );
   }
   const { getInstance, getLoginPromise } = require('./client');
+  runtime.agentTasks.interruptRunning(profile);
   client = getInstance();
   const listeners = require('./listeners');
   const { startJobs } = require('./kernel');

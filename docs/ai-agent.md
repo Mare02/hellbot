@@ -18,12 +18,28 @@ Everyone else, `freewill`, `sumchat`, and scheduled jobs use the plain tool loop
 | --- | --- |
 | Tool loading | Guild management tools are sent only after the model calls `load_tools` with the groups it needs. Groq receives all tools up front because it rejects responses that call a tool missing from the request. |
 | Plan | For multi-step requests the model calls `update_plan`. The application keeps the steps; the model can close them but cannot remove them. Skipped and blocked steps need a reason. |
-| Finish check | If the model tries to finish with open steps or returns an empty response, it is told to continue. After three reminders without a closed step, its answer is accepted and the progress message shows the open steps. |
+| Finish check | If the model tries to finish with open steps or returns an empty response, it is told to continue. After three reminders without a closed step, its answer is accepted and the progress message shows the open steps. A task with open or blocked steps is never reported as finished. |
 | Progress message | The plan is posted in the channel and edited as steps close. The requester can press Stop. A tool that is already running finishes first. |
 | Deletion approval | While a plan is active, every `delete_server_*` call waits up to two minutes for the requester's approval in the channel where the task started. A single deletion without a plan runs directly, as before. |
 | Provider errors | While a plan is active, rate limits and 5xx errors that outlast the normal retries wait 20 and then 40 seconds before the task fails. |
 
 The limit of 50 tool rounds per request still applies.
+
+## Task log
+
+Every agent run that calls a tool is stored in SQLite (`agent_tasks` and `agent_task_events`, migration 010) and shown in the dashboard under **Agent tasks**. Plain conversation leaves no entry.
+
+A task shows the request, who asked and where, its result, plan steps, reply, token usage, and a timeline of AI calls, tool calls with arguments and results, approvals, reminders, provider waits, and Stop. AI calls come from `ai_api_calls`, where `run_id` equals the task ID.
+
+| Result | Meaning |
+| --- | --- |
+| Completed | The model finished and no plan step is open or blocked. |
+| Incomplete | At least one plan step is open or blocked. |
+| Stopped | The requester pressed Stop. |
+| Failed | An error ended the task. |
+| Interrupted | The bot stopped while the task was running. It is marked at the next start. |
+
+Tasks are kept for 30 days. Known secrets and credential fields are redacted, and long texts are cut at 4,000 characters. If a task cannot be recorded, the bot logs the error and continues.
 
 ## Limits
 
@@ -47,3 +63,5 @@ SET config_json = json_remove(config_json, '$.ai.tools.load_tools', '$.ai.tools.
 - `src/services/agent/plan.js`: plan state and the `update_plan` definition
 - `src/services/agent/toolGroups.js`: on-demand tools; groups are named in `src/services/ai-tools/guild/index.js`
 - `src/services/agent/discordUi.js`: progress message, Stop button, and deletion approval
+- `src/services/agent/taskLog.js`, `src/services/agent/taskStore.js`: task recording and queries
+- `dashboard/src/pages/AgentTasksPage.jsx`: the dashboard view

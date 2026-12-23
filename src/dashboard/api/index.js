@@ -19,6 +19,7 @@ const { createCodeUpdatesService } = require('../../services/codeUpdates');
 const { createDeploymentsService } = require('../../services/deployments');
 const { buildEnvExport } = require('./envExport');
 const { createGuildActivityStore } = require('../../services/guildActivityStore');
+const { createAgentTaskStore } = require('../../services/agent/taskStore');
 
 async function fetchBotProfile() {
   const credentials = createLegacyConfig(process.env);
@@ -62,6 +63,7 @@ function createApi(database, port, { onSecretsChanged = () => {} } = {}) {
   const guilds = createGuildStore(database);
   const guildActivity = createGuildActivityStore(database);
   const aiUsage = createAiUsageStore(database, { secretProvider: () => secrets.readAll() });
+  const agentTasks = createAgentTaskStore(database, { secretProvider: () => secrets.readAll() });
   const codeUpdates = createCodeUpdatesService();
   const deploymentSha = process.env.DEPLOY_SHA || null;
   const deployments = createDeploymentsService(database, profile, { secretProvider: () => secrets.readAll() });
@@ -318,6 +320,16 @@ function createApi(database, port, { onSecretsChanged = () => {} } = {}) {
     const call = aiUsage.detail(profile, request.params.id);
     if (!call) return response.status(404).json({ error: 'AI call was not found.' });
     response.json(call);
+  });
+  router.get('/profiles/:env/agent-tasks', (request, response) => {
+    assertActiveProfile(request.params.env);
+    response.json(agentTasks.list(profile, queryFilters(request.query)));
+  });
+  router.get('/profiles/:env/agent-tasks/:id', (request, response) => {
+    assertActiveProfile(request.params.env);
+    const task = agentTasks.detail(profile, request.params.id);
+    if (!task) return response.status(404).json({ error: 'Agent task was not found.' });
+    response.json(task);
   });
   router.get('/profiles/:env/logs', (request, response) => {
     assertActiveProfile(request.params.env);

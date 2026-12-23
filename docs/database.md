@@ -60,6 +60,9 @@ database or silently continue with defaults.
   job logs remain on GitHub; see [Deploys](dashboard.md#deploys).
 - `guild_activity`: the most recent completed bot interaction per server and profile,
   storing only the server ID, timestamp and interaction type (migration 009).
+- `agent_tasks` and `agent_task_events`: AI agent runs with their plan, reply and timeline,
+  including the request text and sanitized tool arguments and results, kept for 30 days
+  (migration 010). See [AI agent layer](ai-agent.md#task-log).
 - `config_history`: profile or shared audit events with non-secret snapshots and
   metadata. Imports and subsequent configuration/key operations are recorded transactionally.
 

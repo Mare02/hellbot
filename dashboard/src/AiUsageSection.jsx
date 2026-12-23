@@ -155,7 +155,7 @@ function TokenChartTooltip({ active, label, payload }) {
   );
 }
 
-function CallDetail({ profile, id }) {
+export function CallDetail({ profile, id }) {
   const resource = useResource(`/profiles/${profile}/ai-calls/${id}`);
   const data = resource.data;
   return (

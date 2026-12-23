@@ -189,7 +189,15 @@ async function executeToolCalls(
   if (toolCalls.length) toolOutcomes.length = 0;
   for (const toolCall of toolCalls) {
     if (agent?.stopped) return agent.stoppedReply();
+    const startedAt = Date.now();
     const result = await executeToolCall(toolCall, toolHandlers, traceChannel, toolTraceMessageIds, toolOutcomes);
+    agent?.recordTool({
+      name: toolCall.function?.name,
+      args: toolCall.function?.arguments,
+      result: result.toolMessage.content,
+      success: toolOutcomes.at(-1).success,
+      startedAt,
+    });
     toolMessages.push(result.toolMessage);
     visionImages.push(...result.visionImages);
   }
@@ -264,8 +272,9 @@ function validatePrompt(userPrompt) {
 }
 
 module.exports = {
-  usePrompt: (userPrompt, systemPrompt, imageUrl, responseFormat, toolOptions = {}) =>
-    withAiCallContext({ runId: randomUUID() }, async () => {
+  usePrompt: (userPrompt, systemPrompt, imageUrl, responseFormat, toolOptions = {}) => {
+    const runId = randomUUID();
+    return withAiCallContext({ runId }, async () => {
       const prompt = validatePrompt(userPrompt);
       const provider = config.currentAiProvider;
       const customProvider = config.ai.customProviders.find((item) => item.id === provider);
@@ -294,6 +303,8 @@ module.exports = {
               user: toolOptions.user,
               toolSet,
               messageIds: toolTraceMessageIds,
+              taskId: runId,
+              request: prompt,
               // Groq rejects a whole response that calls a tool missing from the request.
               allowToolLoading: provider !== 'groq',
             })
@@ -351,16 +362,17 @@ module.exports = {
         if (typeof answer !== 'string' || !answer.trim()) {
           throw new Error(messages.emptyState.noResponseAI);
         }
-        await agent?.finish();
+        await agent?.finish({ reply: answer });
         return answer;
       } catch (error) {
-        await agent?.finish({ failed: true });
         const fallback = agent?.lastAnswer || toolFallbackResponse(toolOutcomes, error);
+        await agent?.finish({ reply: fallback, error });
         if (!fallback) throw error;
         console.error('AI response failed after tool calls:', error);
         return fallback;
       }
-    }),
+    });
+  },
 
   useImageGen: async (userPrompt, { apiKey } = {}) => {
     const prompt = validatePrompt(userPrompt);

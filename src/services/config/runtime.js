@@ -4,6 +4,7 @@ const { createConfigStore } = require('./store');
 const { createSecretStore } = require('./secrets');
 const { profileEnvSchema } = require('./schema');
 const { createAiUsageStore } = require('../aiUsage/store');
+const { createAgentTaskStore } = require('../agent/taskStore');
 const { createGuildActivityStore } = require('../guildActivityStore');
 
 let runtime;
@@ -63,6 +64,9 @@ function initializeRuntimeConfig() {
     runtime = {
       profile,
       aiUsage: createAiUsageStore(database, {
+        secretProvider: () => [state.secrets, secrets.readAll()],
+      }),
+      agentTasks: createAgentTaskStore(database, {
         secretProvider: () => [state.secrets, secrets.readAll()],
       }),
       guildActivity: createGuildActivityStore(database),

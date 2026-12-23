@@ -126,6 +126,13 @@ settings include random reply probability, scheduled job cron strings and presen
 rotation interval. Job changes reschedule affected tasks. In-flight work may finish
 with the values it already captured.
 
+## Agent tasks
+
+The **Agent tasks** page lists AI requests that used tools through the
+[agent layer](ai-agent.md). Open a task to see its plan, reply and a timeline of AI calls,
+tool calls, deletion approvals and reminders. Use **Filters** to narrow by result or date
+and to refresh the list.
+
 ## Server report and bot health
 
 The **Servers** page shows each server's Discord icon, enabled or disabled status,

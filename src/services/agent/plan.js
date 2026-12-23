@@ -105,6 +105,8 @@ function createPlan() {
     get size() {
       return steps.length;
     },
+    hasBlocked: () => steps.some((step) => step.status === 'blocked'),
+    details: () => steps.map(({ title, status, note }) => ({ title, status, note: note || null })),
     openSteps: () => listSteps().filter((step) => OPEN_STATUSES.includes(step.status)),
     render() {
       const detailed = renderSteps(true);
