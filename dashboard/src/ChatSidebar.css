@@ -10,8 +10,10 @@
 .chat-request {
   max-width: 88%;
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  /* Mixed from the text color, so it stands out from the sidebar in every theme. */
+  background: color-mix(in srgb, var(--mantine-color-text) 7%, transparent);
 }
 
 .chat-image {
