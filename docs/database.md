@@ -63,6 +63,8 @@ database or silently continue with defaults.
 - `agent_tasks` and `agent_task_events`: AI agent runs with their plan, reply and timeline,
   including the request text and sanitized tool arguments and results, kept for 30 days
   (migration 010). See [AI agent layer](ai-agent.md#task-log).
+- `chats` and `chat_messages`: the owner's dashboard conversations, kept until they are deleted
+  (migration 011), and `chat_images` holds the images attached to them (migration 012). Each reply keeps the names of its tools (migration 013).
 - `config_history`: profile or shared audit events with non-secret snapshots and
   metadata. Imports and subsequent configuration/key operations are recorded transactionally.
 
@@ -77,9 +79,6 @@ Add a SQL file under `src/services/database/migrations/` and append its next
 sequential version and filename to `MIGRATIONS` in `migrate.js`. Do not modify an
 already applied migration. The schema changes and migration version are committed
 together. A checkout older than the database schema refuses to initialize it.
-
-See the [architecture plan](plans/hellbot-dashboard.md) for the table definitions
-and subsequent configuration work.
 
 ## Initial configuration import
 

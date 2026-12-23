@@ -134,7 +134,7 @@ async function downloadGuildImage(url, fieldName) {
   return image;
 }
 
-function createServerGuildToolSet({ channel, guild, user, promptImageUrl } = {}) {
+function createServerGuildToolSet({ channel, guild, user, promptImageUrls = [], chatImage } = {}) {
   if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
   const ensureAccess = () => assertAuthorizedServer(guild, user);
@@ -232,18 +232,31 @@ function createServerGuildToolSet({ channel, guild, user, promptImageUrl } = {})
         changes[optionName] = await downloadGuildImage(requestedChanges[inputName], inputName);
       }
       if (usePromptImageForIcon) {
+        const [promptImageUrl, ...otherImages] = promptImageUrls;
+        if (otherImages.length) {
+          throw new Error('Several images are attached. Ask which one to use, and for only that one to be sent.');
+        }
         if (typeof promptImageUrl !== 'string' || !promptImageUrl) {
           throw new Error('No image was attached to the current AI prompt. Attach an image and try again.');
         }
-        changes.icon = await downloadGuildImage(promptImageUrl, 'icon_url');
+        // Dashboard attachments arrive as data URLs, which there is nothing to download from.
+        changes.icon = promptImageUrl.startsWith('data:image/')
+          ? promptImageUrl
+          : await downloadGuildImage(promptImageUrl, 'icon_url');
       }
-      if (hasContextImage) {
+      if (hasContextImage && chatImage) {
+        changes.icon = chatImage(
+          requestedChanges.icon_source_message_id,
+          requestedChanges.icon_source_attachment_id
+        );
+      } else if (hasContextImage) {
         const sourceMessageId = requestedChanges.icon_source_message_id;
         const sourceAttachmentId = requestedChanges.icon_source_attachment_id;
         if (typeof sourceMessageId !== 'string' || !/^\d{17,20}$/.test(sourceMessageId)
           || typeof sourceAttachmentId !== 'string' || !/^\d{17,20}$/.test(sourceAttachmentId)) {
           throw new Error('Provide valid message and attachment IDs from get_chat_context.');
         }
+        if (!channel.messages) throw new Error('This conversation has no Discord attachments. Ask for an image link and use icon_url.');
         const sourceMessage = await channel.messages.fetch({ message: sourceMessageId, force: true });
         if (channel.guild && sourceMessage.guildId !== guild.id) throw new Error('The source message is not in the configured server.');
         const sourceAttachment = getMessageContent(sourceMessage).attachments

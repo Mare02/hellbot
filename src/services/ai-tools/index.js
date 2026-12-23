@@ -56,9 +56,9 @@ async function createToolSet(channel, options = {}) {
   const toolHandlers = {
     [currentWeatherTool.definition.function.name]: currentWeatherTool.handler,
     [forecastTool.definition.function.name]: forecastTool.handler,
-    [chatContextTool.definition.function.name]: chatContextTool.createHandler(channel, {
-      before: options.chatContextBefore,
-    }),
+    [chatContextTool.definition.function.name]:
+      options.chatContextHandler ||
+      chatContextTool.createHandler(channel, { before: options.chatContextBefore }),
     [exchangeRatesTool.definition.function.name]: exchangeRatesTool.handler,
     ...guildToolSet.toolHandlers,
     ...memoryToolSet.toolHandlers,

@@ -94,10 +94,11 @@ function buildRequestMessages(userPrompt, systemPrompt, imageUrl) {
   if (systemPrompt) {
     requestMessages.push({ role: 'system', content: `Context: ${systemPrompt}` });
   }
-  const content = imageUrl
+  const images = [imageUrl].flat().filter(Boolean);
+  const content = images.length
     ? [
         { type: 'text', text: userPrompt },
-        { type: 'image_url', image_url: { url: imageUrl } },
+        ...images.map((url) => ({ type: 'image_url', image_url: { url } })),
       ]
     : userPrompt;
   requestMessages.push({ role: 'user', content });
@@ -273,7 +274,7 @@ function validatePrompt(userPrompt) {
 
 module.exports = {
   usePrompt: (userPrompt, systemPrompt, imageUrl, responseFormat, toolOptions = {}) => {
-    const runId = randomUUID();
+    const runId = toolOptions.runId || randomUUID();
     return withAiCallContext({ runId }, async () => {
       const prompt = validatePrompt(userPrompt);
       const provider = config.currentAiProvider;
@@ -292,7 +293,7 @@ module.exports = {
       const toolSet = shouldEnableTools
         ? await createToolSet(toolOptions.channel, {
             ...toolOptions,
-            promptImageUrl: imageUrl,
+            promptImageUrls: [imageUrl].flat().filter(Boolean),
             toolTraceMessageIds,
           })
         : null;
@@ -302,7 +303,6 @@ module.exports = {
               channel: toolOptions.channel,
               guild: toolOptions.guild || toolOptions.channel.guild,
               user: toolOptions.user,
-              confirmDeletions: Boolean(toolOptions.confirmDeletion),
               interaction: toolOptions.interaction,
               toolSet,
               messageIds: toolTraceMessageIds,
@@ -310,6 +310,9 @@ module.exports = {
               request: prompt,
               // Groq rejects a whole response that calls a tool missing from the request.
               allowToolLoading: provider !== 'groq',
+              signal: toolOptions.signal,
+              onChange: toolOptions.onProgress,
+              onTool: toolOptions.onTool,
             })
           : null;
       const effectiveSystemPrompt = shouldEnableTools
@@ -351,7 +354,8 @@ module.exports = {
 
       const toolOutcomes = [];
       try {
-        const data = await createCompletion(request, provider);
+        const send = () => createCompletion(request, provider);
+        const data = await (agent ? agent.complete(send) : send());
         const answer = toolSet
           ? await executeToolCalls(
               request,
@@ -373,6 +377,7 @@ module.exports = {
         const fallback = agent?.lastAnswer || toolFallbackResponse(toolOutcomes, error);
         await agent?.finish({ reply: fallback, error });
         if (!fallback) throw error;
+        toolOptions.onError?.(error);
         console.error('AI response failed after tool calls:', error);
         return fallback;
       }

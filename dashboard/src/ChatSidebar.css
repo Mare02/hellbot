@@ -1,0 +1,63 @@
+.chat-messages {
+  overflow-wrap: anywhere;
+}
+
+.chat-text {
+  white-space: pre-wrap;
+}
+
+.chat-request {
+  max-width: 88%;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+}
+
+.chat-image {
+  display: block;
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: var(--mantine-radius-md);
+}
+
+.chat-attachment {
+  position: relative;
+}
+
+.chat-thumbnail {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.chat-attachment-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--mantine-color-default);
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+.chat-tools > summary {
+  cursor: pointer;
+}
+
+.chat-input {
+  padding-block: 11px;
+  line-height: 20px;
+}
+
+/* Keeps the button next to the last line while the field grows. */
+.chat-input-action {
+  align-items: flex-end;
+  padding-bottom: 7px;
+}
+
+/* Smaller text makes iOS zoom the page when the field is focused. */
+@media (pointer: coarse) {
+  .chat-input {
+    font-size: 16px;
+  }
+}

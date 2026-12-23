@@ -1,11 +1,14 @@
 const { initializeRuntimeConfig } = require('../config/runtime');
 
-// Records one agent run for the dashboard. Storage failures never interrupt the task.
-function createTaskLog({ id, channel, guild, user, request }) {
+// Records a planned agent run for the dashboard. A run that never makes a plan is an ordinary
+// request and is not saved. Storage failures never interrupt the task.
+function createTaskLog({ id, channel, guild, user, request, onChange }) {
   const startedAt = Date.now();
+  // Events from before the plan, saved together with it.
+  let pending = [];
   let started = false;
 
-  function record(action) {
+  function write(actions) {
     try {
       const { agentTasks, profile } = initializeRuntimeConfig();
       if (!started) {
@@ -22,18 +25,30 @@ function createTaskLog({ id, channel, guild, user, request }) {
         });
         started = true;
       }
-      action(agentTasks);
+      actions.forEach((action) => action(agentTasks));
+      onChange?.();
     } catch (error) {
       console.error('Failed to record an agent task:', error);
     }
   }
 
+  function event(details) {
+    const stamped = { startedAt: Date.now(), ...details };
+    const action = (store) => store.addEvent(id, stamped);
+    if (started) write([action]);
+    else pending.push(action);
+  }
+
   return {
-    event: (event) => record((store) => store.addEvent(id, event)),
-    steps: (steps) => record((store) => store.setSteps(id, steps)),
-    // Plain conversation never records an event, so it leaves no task behind.
+    event,
+    stop: () => event({ type: 'stop' }),
+    steps(steps) {
+      const actions = [...pending, (store) => store.setSteps(id, steps)];
+      pending = [];
+      write(actions);
+    },
     finish(result) {
-      if (started) record((store) => store.finish(id, { ...result, startedAt }));
+      if (started) write([(store) => store.finish(id, { ...result, startedAt })]);
     },
   };
 }

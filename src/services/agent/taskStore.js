@@ -47,6 +47,7 @@ function createAgentTaskStore(database, { secretProvider = () => ({}) } = {}) {
   const interruptTasks = database.prepare(`
     UPDATE agent_tasks SET status = 'interrupted' WHERE status = 'running' AND profile_id = ?
   `);
+  const findSteps = database.prepare('SELECT steps_json FROM agent_tasks WHERE id = ?').pluck();
   const removeExpired = database.prepare('DELETE FROM agent_tasks WHERE started_at < ?');
   let lastCleanup = 0;
 
@@ -124,7 +125,8 @@ function createAgentTaskStore(database, { secretProvider = () => ({}) } = {}) {
       cleanup();
       const filters = filterSchema.parse(input);
       const params = { profile: profileEnvSchema.parse(profile), cutoff: cutoff() };
-      const clauses = ['p.env = @profile', 't.started_at >= @cutoff'];
+      // Older versions also saved requests without a plan, which are not tasks.
+      const clauses = ['p.env = @profile', 't.started_at >= @cutoff', "t.steps_json != '[]'"];
       if (filters.status) {
         clauses.push('t.status = @status');
         params.status = filters.status;
@@ -150,6 +152,8 @@ function createAgentTaskStore(database, { secretProvider = () => ({}) } = {}) {
         .map(toTask);
       return { items, total, page: filters.page, pageSize: filters.pageSize };
     },
+    // The stored values are already sanitized.
+    steps: (id) => JSON.parse(findSteps.get(id) || '[]'),
     detail(profile, id) {
       const row = database
         .prepare(

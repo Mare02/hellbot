@@ -9,9 +9,12 @@ const { createTaskLog } = require('./taskLog');
 const MAX_REMINDERS = 3;
 const RETRY_DELAYS_MS = [20000, 40000];
 const RETRYABLE_STATUSES = [429, 500, 502, 503, 504];
+// Abort reason for a bot shutdown, so that the log does not show it as Stop.
+const INTERRUPTED = 'interrupted';
 
 // Adds planning, on-demand tools, and progress to one AI tool loop.
 // Returns null when the requester has no server management tools or the layer is disabled.
+// A caller that passes its own stop signal shows the progress itself and always gets a run.
 function createAgentRun({
   channel,
   guild,
@@ -21,37 +24,41 @@ function createAgentRun({
   messageIds,
   taskId,
   request,
-  confirmDeletions = false,
   allowToolLoading = true,
+  signal: callerSignal,
+  onChange,
+  onTool,
 }) {
   const hasServerTools = Object.values(toolSet.toolGroups).some((names) =>
     names.some((name) => isToolEnabled(name))
   );
   const planningEnabled = isToolEnabled('update_plan');
-  const loadingEnabled = allowToolLoading && isToolEnabled('load_tools');
-  if (!hasServerTools || (!planningEnabled && !loadingEnabled)) return null;
+  const loadingEnabled = allowToolLoading && hasServerTools && isToolEnabled('load_tools');
+  if (!callerSignal && (!hasServerTools || (!planningEnabled && !loadingEnabled))) return null;
 
   const plan = createPlan();
-  const log = createTaskLog({ id: taskId, channel, guild, user, request });
+  const log = createTaskLog({ id: taskId, channel, guild, user, request, onChange });
   const loader = loadingEnabled
     ? createToolLoader(toolSet.toolDefinitions, toolSet.toolGroups)
     : null;
   const stopController = new AbortController();
-  const { signal } = stopController;
+  const signal = callerSignal || stopController.signal;
   const stopped = new Promise((resolve) => {
-    signal.addEventListener('abort', () => resolve(null), { once: true });
+    signal.addEventListener('abort', () => {
+      if (signal.reason !== INTERRUPTED) log.stop();
+      resolve(null);
+    }, { once: true });
   });
-  const card = createProgressCard({
-    taskId,
-    channel,
-    user,
-    interaction,
-    messageIds,
-    onStop: () => {
-      if (!stopController.signal.aborted) log.event({ type: 'stop' });
-      stopController.abort();
-    },
-  });
+  const card = callerSignal
+    ? null
+    : createProgressCard({
+        taskId,
+        channel,
+        user,
+        interaction,
+        messageIds,
+        onStop: () => stopController.abort(),
+      });
   let reminders = 0;
   let lastAnswer = null;
 
@@ -60,7 +67,7 @@ function createAgentRun({
     const result = plan.update(args);
     if (plan.openSteps().length < openBefore) reminders = 0;
     log.steps(plan.details());
-    await card.show(plan.details());
+    await card?.show(plan.details());
     return result;
   }
 
@@ -84,7 +91,7 @@ function createAgentRun({
 
   return {
     toolHandlers,
-    prompt: [loader && agentToolLoadingPrompt(), planningEnabled && agentPlanPrompt({ confirmDeletions })]
+    prompt: [loader && agentToolLoadingPrompt(), planningEnabled && agentPlanPrompt()]
       .filter(Boolean)
       .join('\n\n'),
 
@@ -106,6 +113,7 @@ function createAgentRun({
     // Rate limits are common in long tasks, so an open plan waits instead of failing.
     async complete(send) {
       for (let attempt = 0; ; attempt++) {
+        if (signal.aborted) return null;
         try {
           return await Promise.race([send(), stopped]);
         } catch (error) {
@@ -121,7 +129,6 @@ function createAgentRun({
             detail: { reason: error.message },
           });
           await Promise.race([delay(RETRY_DELAYS_MS[attempt]), stopped]);
-          if (signal.aborted) return null;
         }
       }
     },
@@ -147,7 +154,9 @@ function createAgentRun({
     },
 
     stoppedReply: () =>
-      `Stopped. ${plan.size - plan.openSteps().length} of ${plan.size} steps were closed before that.`,
+      plan.active
+        ? `Stopped. ${plan.size - plan.openSteps().length} of ${plan.size} steps were closed before that.`
+        : 'Stopped.',
 
     recordTool({ name, args, result, success, startedAt }) {
       log.event({
@@ -158,17 +167,18 @@ function createAgentRun({
         durationMs: Date.now() - startedAt,
         detail: { arguments: args, result },
       });
+      onTool?.({ name, outcome: success ? 'success' : 'error' });
     },
 
     async finish({ reply, error } = {}) {
       let status = 'completed';
-      if (signal.aborted) status = 'stopped';
+      if (signal.aborted) status = signal.reason === INTERRUPTED ? 'interrupted' : 'stopped';
       else if (error && (!plan.active || plan.openSteps().length)) status = 'failed';
       else if (plan.openSteps().length || plan.hasBlocked()) status = 'incomplete';
       log.finish({ status, reply, error: error?.message });
-      await card.close();
+      await card?.close();
     },
   };
 }
 
-module.exports = { createAgentRun };
+module.exports = { createAgentRun, INTERRUPTED };

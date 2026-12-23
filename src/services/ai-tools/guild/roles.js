@@ -115,7 +115,7 @@ function serializeRoleSummary(role) {
   };
 }
 
-function createServerRoleToolSet({ guild, user, confirmDeletion } = {}) {
+function createServerRoleToolSet({ guild, user } = {}) {
   if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
   const ensureAccess = () => assertAuthorizedServer(guild, user);
@@ -246,7 +246,6 @@ function createServerRoleToolSet({ guild, user, confirmDeletion } = {}) {
         throw new Error('The bot needs Manage Roles permission to delete a role.');
       }
       if (!target.editable) throw new Error('The bot cannot manage this role. Check Manage Roles and the bot role hierarchy.');
-      confirmDeletion?.({ id: target.id, label: `Role ${target.name} (ID ${target.id})` });
       const deletedRole = { id: target.id, name: target.name };
       await target.delete(`Requested by Hellbot owner ${user.id} through AI server tools`);
       const verifiedRoles = await guild.roles.fetch();

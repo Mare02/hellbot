@@ -1,8 +1,7 @@
 # Configuration inventory and initial import
 
-This inventory defines task 2 of the [dashboard implementation plan](plans/hellbot-dashboard-tasks.md).
-It describes the current source consumers and the initial persisted contract.
-Tasks 3–12 now connect these fields to ConfigService, live IPC updates and the
+This inventory describes the current source consumers and the initial persisted
+contract. These fields are connected to ConfigService, live IPC updates and the
 dashboard. Import is still explicit. See [local dashboard operation](dashboard.md).
 
 ## Profile configuration

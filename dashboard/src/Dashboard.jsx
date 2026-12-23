@@ -1,17 +1,22 @@
-import { lazy, useCallback, useEffect, useState } from 'react';
+import { lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Alert,
   AppShell,
   Burger,
   Button,
+  CloseButton,
   Container,
   Group,
   Stack,
   Text,
   Title,
+  useAppShellResize,
 } from '@mantine/core';
+import { useLocalStorage } from '@mantine/hooks';
 import { api } from './api';
+import ChatBubble from './ChatBubble';
 import LazyContent from './LazyContent';
 import { useResource } from './useResource';
 import SidebarNavigation, { pages } from './SidebarNavigation';
@@ -23,6 +28,9 @@ const LogsPage = lazy(() => import('./pages/LogsPage'));
 const SecretsPage = lazy(() => import('./pages/SecretsPage'));
 const CodeUpdatesPage = lazy(() => import('./pages/CodeUpdatesPage'));
 const DeploysPage = lazy(() => import('./pages/DeploysPage'));
+const ChatSidebar = lazy(() => import('./ChatSidebar'));
+
+const CHAT_WIDTH = { default: 360, min: 320, max: 640 };
 
 export default function Dashboard() {
   const profiles = useResource('/profiles');
@@ -32,6 +40,24 @@ export default function Dashboard() {
   const routerNavigate = useNavigate();
   const page = Object.keys(pages).find((key) => pages[key].slug === slug) || 'overview';
   const [mobileOpened, setMobileOpened] = useState(false);
+  const [chatOpened, setChatOpened] = useState(false);
+  const [chatRequested, setChatRequested] = useState(false);
+  const chatButton = useRef(null);
+  const [chatWidth, setChatWidth] = useLocalStorage({
+    key: 'hellbot-dashboard-chat-width',
+    defaultValue: CHAT_WIDTH.default,
+    getInitialValueInEffect: false,
+  });
+  const resize = useAppShellResize({
+    aside: { min: CHAT_WIDTH.min, max: CHAT_WIDTH.max, label: 'Resize chat' },
+    initialSizes: { aside: chatWidth },
+    onResizeEnd: ({ aside }) => setChatWidth(aside),
+  });
+  const resizedWidth = resize.aside.size;
+  useEffect(() => {
+    // A double click on the edge resets the width without reporting it.
+    if (resizedWidth === undefined) setChatWidth(CHAT_WIDTH.default);
+  }, [resizedWidth, setChatWidth]);
   const [dirty, setDirty] = useState(false);
   const [pending, setPending] = useState(false);
   const [profileSyncing, setProfileSyncing] = useState(false);
@@ -79,6 +105,20 @@ export default function Dashboard() {
     routerNavigate(`/${pages[next].slug}`);
     setMobileOpened(false);
   }
+  function openChat() {
+    setChatRequested(true);
+    setChatOpened(true);
+  }
+  function closeChat() {
+    // The bubble has to be back on screen before it can take focus.
+    flushSync(() => setChatOpened(false));
+    chatButton.current?.focus({ preventScroll: true });
+  }
+  function openAgentTasks() {
+    if (page !== 'ai' && !leave()) return;
+    routerNavigate(`/${pages.ai.slug}?tab=tasks`);
+    if (window.matchMedia('(max-width: 74.99em)').matches) closeChat();
+  }
   const current = pages[page];
   const selected = profiles.data?.profiles.find((item) => item.env === profile);
   async function syncProfile() {
@@ -96,6 +136,12 @@ export default function Dashboard() {
   return (
     <AppShell
       navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !mobileOpened } }}
+      resize={resize}
+      aside={{
+        width: CHAT_WIDTH.default,
+        breakpoint: 'lg',
+        collapsed: { mobile: !chatOpened, desktop: !chatOpened },
+      }}
       padding={{ base: 'md', sm: 'xl' }}
     >
       <SidebarNavigation
@@ -108,7 +154,7 @@ export default function Dashboard() {
         onSyncProfile={syncProfile}
         profileSyncing={profileSyncing}
       />
-      <AppShell.Main>
+      <AppShell.Main className={chatOpened ? undefined : 'chat-bubble-clearance'}>
         <Container size={1200} px={0}>
           <Stack gap="xl">
             <Group hiddenFrom="sm" className="hellbot-mobile-header">
@@ -199,6 +245,25 @@ export default function Dashboard() {
           </Stack>
         </Container>
       </AppShell.Main>
+      <AppShell.Aside className="hellbot-sidebar" inert={!chatOpened}>
+        {chatRequested && (
+          <LazyContent
+            errorHeader={
+              <Group justify="flex-end" p="sm">
+                <CloseButton aria-label="Close chat" onClick={closeChat} />
+              </Group>
+            }
+          >
+            <ChatSidebar
+              bot={selected}
+              opened={chatOpened}
+              onClose={closeChat}
+              onOpenTasks={openAgentTasks}
+            />
+          </LazyContent>
+        )}
+      </AppShell.Aside>
+      {!chatOpened && <ChatBubble ref={chatButton} bot={selected} onClick={openChat} />}
     </AppShell>
   );
 }

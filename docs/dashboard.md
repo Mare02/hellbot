@@ -129,10 +129,16 @@ settings include random reply probability, scheduled job cron strings and presen
 rotation interval. Job changes reschedule affected tasks. In-flight work may finish
 with the values it already captured.
 
+## Chat
+
+The bot's picture in the bottom right corner opens a resizable sidebar where the owner talks to Hellbot and manages the
+server.
+
 ## Agent tasks
 
-The **Agent tasks** tab lists AI requests that used tools through the
-[agent layer](ai-agent.md). Open a task to see its plan, reply and a timeline of AI calls,
+The **Agent tasks** tab lists AI requests for which the
+[agent layer](ai-agent.md) made a plan. Simple requests are not saved as tasks, also when they used
+tools. Open a task to see its plan, reply and a timeline of AI calls,
 tool calls and reminders. Use **Filters** to narrow by result or date
 and to refresh the list.
 

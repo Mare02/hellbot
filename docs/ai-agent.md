@@ -6,7 +6,7 @@ The agent layer helps Hellbot finish requests that need several server actions. 
 
 All of these must be true:
 
-- The request is a mention, a reply to Hellbot, or `askai` in the configured server, or an [owner direct message](owner-direct-messages.md).
+- The request is a mention, a reply to Hellbot, or `askai` in the configured server, or an owner direct message. Dashboard chat always uses the layer, because Stop and progress depend on it.
 - The requester can use guild management tools (the bot owner or a user in `guildToolUserIds`).
 - `update_plan` or `load_tools` is enabled in the dashboard under AI tools → Agent.
 
@@ -26,7 +26,7 @@ The limit of 50 tool rounds per request still applies.
 
 ## Task log
 
-Every agent run that calls a tool is stored in SQLite (`agent_tasks` and `agent_task_events`, migration 010) and shown in the dashboard under **AI → Agent tasks**. Plain conversation leaves no entry.
+Only agent runs with a plan are stored in SQLite (`agent_tasks` and `agent_task_events`, migration 010) and shown in the dashboard under **AI → Agent tasks**. Plain conversation and simple requests leave no entry.
 
 A task shows the request, who asked and where, its result, plan steps, reply, token usage, and a timeline of AI calls, tool calls with arguments and results, reminders, provider waits, and Stop. AI calls come from `ai_api_calls`, where `run_id` equals the task ID.
 
@@ -50,12 +50,28 @@ Tasks are kept for 30 days. Known secrets and credential fields are redacted, an
 
 Disable `load_tools` and `update_plan` in the dashboard. With both disabled, requests are identical to the plain tool loop.
 
-Saving any setting in the dashboard stores these two tool names in the profile. Code from before this feature rejects unknown tool names and also refuses schema version 10, so it will not start with this database. To go back to such code, stop the bot and dashboard, back up the database, and run the following. It deletes the agent task log:
+Saving any setting in the dashboard stores these tool names, and `send_direct_message`, in the profile. Older code rejects tool names it does not know and refuses a newer database schema, so it will not start with this database.
+
+To go back to the release before the dashboard chat (schema 10), stop the bot and dashboard, back up the database, and run the following. It deletes all dashboard chats:
+
+```sql
+UPDATE profile_configs
+SET config_json = json_remove(config_json, '$.ai.tools.send_direct_message');
+DROP TABLE chat_images;
+DROP TABLE chat_messages;
+DROP TABLE chats;
+PRAGMA user_version = 10;
+```
+
+To go back to code from before the agent layer, stop the bot and dashboard, back up the database, and run the following. It deletes the agent task log and all dashboard chats:
 
 ```sql
 UPDATE profile_configs
 SET config_json = json_remove(config_json, '$.ai.tools.load_tools', '$.ai.tools.update_plan',
-  '$.features.ownerDirectMessages');
+  '$.ai.tools.send_direct_message', '$.features.ownerDirectMessages');
+DROP TABLE chat_images;
+DROP TABLE chat_messages;
+DROP TABLE chats;
 DROP TABLE agent_task_events;
 DROP TABLE agent_tasks;
 DROP INDEX ai_api_calls_run_idx;

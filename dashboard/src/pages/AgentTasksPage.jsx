@@ -65,6 +65,11 @@ function duration(milliseconds) {
   return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
+function sourceLabel(channelName) {
+  if (!channelName) return 'Direct message';
+  return channelName === 'Dashboard chat' ? channelName : `#${channelName}`;
+}
+
 function requestText(request) {
   return request.replace(/^text:\s*/, '').replace(/<@!?\d+>\s*/g, '').trim() || request;
 }
@@ -195,7 +200,7 @@ function TaskDetail({ profile, id }) {
               </ExpandableText>
             </Blockquote>
             <Text size="sm" c="dimmed">
-              {task.userName || task.userId} · {task.channelName ? `#${task.channelName}` : 'Direct message'} ·{' '}
+              {task.userName || task.userId} · {sourceLabel(task.channelName)} ·{' '}
               {dateLabel(task.startedAt)}
             </Text>
           </Stack>
@@ -339,7 +344,7 @@ export default function AgentTasksPage({ profile }) {
           ) : (
             <Empty>
               No agent tasks match these filters. A task appears when an authorized user asks Hellbot
-              for something that needs tools.
+              for something that takes several steps.
             </Empty>
           )}
           <ListPagination list={list} />

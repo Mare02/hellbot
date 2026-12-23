@@ -12,6 +12,9 @@ function createPayloadSanitizer(secretProvider) {
   function sanitize(value, depth = 0, visited = new WeakSet()) {
     if (depth >= 16) return '[truncated: maximum nesting]';
     if (typeof value === 'string') {
+      if (value.startsWith('data:image/')) {
+        return `[image omitted: ${Math.round((value.length * 3) / 4 / 1024)} KB]`;
+      }
       // Tool arguments and provider error bodies often contain JSON inside strings.
       if (/^\s*[\[{]/.test(value) && depth < 16) {
         try {
