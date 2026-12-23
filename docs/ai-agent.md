@@ -19,7 +19,7 @@ Everyone else, `freewill`, `sumchat`, and scheduled jobs use the plain tool loop
 | Tool loading | Guild management tools are sent only after the model calls `load_tools` with the groups it needs. Groq receives all tools up front because it rejects responses that call a tool missing from the request. |
 | Plan | For multi-step requests the model calls `update_plan`. The application keeps the steps; the model can close them but cannot remove them. Skipped and blocked steps need a reason. |
 | Finish check | If the model tries to finish with open steps or returns an empty response, it is told to continue. After three reminders without a closed step, its answer is accepted. A task with open or blocked steps is recorded as incomplete, never as completed. |
-| Progress message | Only the requester can read the plan or press Stop. For mentions, replies, and the prefix command, the channel shows "Working on it…" with Show plan and Stop buttons, and Show plan opens the plan privately. `/askai` as a slash command shows both privately right away. Discord allows private messages only as a response to an interaction. An open plan is edited as steps close. A tool that is already running finishes first. When the task ends, the channel message shows the result and loses Stop. Show plan keeps working from the task log for as long as the task is stored. |
+| Progress message | Only the requester can read the plan or press Stop. For mentions, replies, and the prefix command, the channel shows "Working on it…" with a Show plan button, which opens a private message with the plan and Stop. `/askai` as a slash command shows that private message right away. Discord allows private messages only as a response to an interaction. An open plan is edited as steps close. A tool that is already running finishes first. The channel message is never edited and stays after the task. When the task ends, Stop is removed from the private message, and Show plan reads the plan from the task log for as long as the task is stored. |
 | Provider errors | While a plan is active, rate limits and 5xx errors that outlast the normal retries wait 20 and then 40 seconds before the task fails. |
 
 The limit of 50 tool rounds per request still applies.
@@ -43,7 +43,7 @@ Tasks are kept for 30 days. Known secrets and credential fields are redacted, an
 ## Limits
 
 - Discord stops updates to a private plan after 15 minutes. Show plan opens a fresh one; for `/askai` the task continues and its answer is posted as a normal message.
-- Plans live in memory. A bot restart ends the task, and its progress message stays with inactive buttons.
+- Plans live in memory. A bot restart ends the task.
 - The application checks that steps are closed, not that the model closed them truthfully.
 
 ## Turning it off
@@ -66,7 +66,6 @@ PRAGMA user_version = 9;
 - `src/services/agent/index.js`: connects the parts to one tool loop
 - `src/services/agent/plan.js`: plan state and the `update_plan` definition
 - `src/services/agent/toolGroups.js`: on-demand tools; groups are named in `src/services/ai-tools/guild/index.js`
-- `src/services/agent/discordUi.js`: progress message and Stop button
-- `src/services/agent/planButton.js`: Show plan on finished tasks
+- `src/services/agent/discordUi.js`: progress message and its buttons
 - `src/services/agent/taskLog.js`, `src/services/agent/taskStore.js`: task recording and queries
 - `dashboard/src/pages/AgentTasksPage.jsx`: the dashboard view

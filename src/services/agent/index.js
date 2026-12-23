@@ -9,12 +9,6 @@ const { createTaskLog } = require('./taskLog');
 const MAX_REMINDERS = 3;
 const RETRY_DELAYS_MS = [20000, 40000];
 const RETRYABLE_STATUSES = [429, 500, 502, 503, 504];
-const FINAL_TITLES = {
-  completed: 'Finished',
-  incomplete: 'Not everything could be finished',
-  stopped: 'Stopped',
-  failed: 'Stopped because of an error',
-};
 
 // Adds planning, on-demand tools, and progress to one AI tool loop.
 // Returns null when the requester has no server management tools or the layer is disabled.
@@ -170,7 +164,7 @@ function createAgentRun({
       else if (error && (!plan.active || plan.openSteps().length)) status = 'failed';
       else if (plan.openSteps().length || plan.hasBlocked()) status = 'incomplete';
       log.finish({ status, reply, error: error?.message });
-      await card.close(FINAL_TITLES[status]);
+      await card.close();
     },
   };
 }

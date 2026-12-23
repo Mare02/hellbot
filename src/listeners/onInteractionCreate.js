@@ -3,7 +3,7 @@ const commands = require('../commands');
 const { hasPermission } = require('../utils/permissions');
 const messages = require('../utils/messages');
 const roleRequests = require('../services/roleRequests');
-const { handlePlanButton } = require('../services/agent/planButton');
+const { handleAgentButton } = require('../services/agent/discordUi');
 const { withLogContext } = require('../services/logging');
 const { isGuildEnabled } = require('../utils/guildAccess');
 const { recordGuildInteraction } = require('../services/guildActivity');
@@ -21,7 +21,7 @@ module.exports = () => {
       }
       return;
     }
-    if (await handlePlanButton(interaction)) return;
+    if (await handleAgentButton(interaction)) return;
     if (interaction.isButton() || interaction.isModalSubmit()) {
       const handled = await roleRequests.handleInteraction(interaction);
       if (handled) recordGuildInteraction(interaction.guildId, 'componentInteraction');

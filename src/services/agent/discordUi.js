@@ -1,23 +1,20 @@
-const {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ComponentType,
-  MessageFlags,
-} = require('discord.js');
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
+const { initializeRuntimeConfig } = require('../config/runtime');
 const { renderSteps } = require('./plan');
 
 const WORKING_TEXT = 'Working on it…';
-const PLAN_BUTTON = { id: 'agent:plan', label: 'Show plan' };
-const SAVED_PLAN_PREFIX = 'agent:plan:';
-const STOP_BUTTON = { id: 'agent:stop', label: 'Stop' };
 const NOT_REQUESTER_TEXT = 'Only the person who started this task can use these buttons.';
+const BUTTON_LABELS = { plan: 'Show plan', stop: 'Stop' };
+const BUTTON_ID = /^agent:(plan|stop):(.+)$/;
 
-function buttonRow(...buttons) {
+const runningCards = new Map();
+
+function buttonRow(taskId, action) {
   return new ActionRowBuilder().addComponents(
-    buttons.map(({ id, label }) =>
-      new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(ButtonStyle.Secondary)
-    )
+    new ButtonBuilder()
+      .setCustomId(`agent:${action}:${taskId}`)
+      .setLabel(BUTTON_LABELS[action])
+      .setStyle(ButtonStyle.Secondary)
   );
 }
 
@@ -35,9 +32,8 @@ const privatePayload = (content) => ({
 function createProgressCard({ taskId, channel, user, interaction, messageIds, onStop }) {
   let plan;
   let planView;
-  let channelMessage;
-  let collector;
   let created = false;
+  let closed = false;
   let lastChange = Promise.resolve();
 
   function enqueue(change) {
@@ -47,57 +43,47 @@ function createProgressCard({ taskId, channel, user, interaction, messageIds, on
     return lastChange;
   }
 
+  const planPayload = () => ({
+    ...privatePayload(plan),
+    components: [buttonRow(taskId, 'stop')],
+  });
+
   const createView = (source, message) => ({
-    update: (changes) => source.editReply({ content: plan, message, ...changes }),
+    update: () =>
+      source.editReply({ content: plan, message, ...(closed ? { components: [] } : {}) }),
     remove: () => source.deleteReply(message),
   });
 
   async function openPlan(click) {
     const shown = plan;
-    await click.reply(privatePayload(shown));
+    await click.reply(planPayload());
     const previousView = planView;
     planView = createView(click);
-    if (plan !== shown) enqueue(() => planView.update());
+    if (closed || plan !== shown) enqueue(() => planView.update());
     if (previousView) enqueue(previousView.remove);
   }
 
-  function collectButtons(message) {
-    collector = message.createMessageComponentCollector({ componentType: ComponentType.Button });
-    collector.on('collect', async (click) => {
-      try {
-        if (click.user.id !== user.id) {
-          await click.reply(privatePayload(NOT_REQUESTER_TEXT));
-        } else if (click.customId === PLAN_BUTTON.id) {
-          await openPlan(click);
-        } else {
-          onStop();
-          await click.deferUpdate();
-        }
-      } catch (error) {
-        console.error('Failed to answer an agent button:', error);
-      }
-    });
+  async function handleClick(click, action) {
+    if (click.user.id !== user.id) return click.reply(privatePayload(NOT_REQUESTER_TEXT));
+    if (action === 'plan') return openPlan(click);
+    onStop();
+    return click.deferUpdate();
   }
 
   async function showInChannel() {
-    channelMessage = await channel.send({
+    const message = await channel.send({
       content: WORKING_TEXT,
-      components: [buttonRow(PLAN_BUTTON, STOP_BUTTON)],
+      components: [buttonRow(taskId, 'plan')],
     });
-    messageIds.add(channelMessage.id);
-    collectButtons(channelMessage);
+    messageIds.add(message.id);
   }
 
   async function showPrivately() {
     // The first follow-up to a deferred reply replaces it publicly, so the reply is filled in first.
     const reply = await interaction.editReply(WORKING_TEXT);
     messageIds.add(reply.id);
-    const message = await interaction.followUp({
-      ...privatePayload(plan),
-      components: [buttonRow(STOP_BUTTON)],
-    });
+    const message = await interaction.followUp(planPayload());
     planView = createView(interaction, message);
-    collectButtons(message);
   }
 
   return {
@@ -108,29 +94,42 @@ function createProgressCard({ taskId, channel, user, interaction, messageIds, on
         return;
       }
       created = true;
+      runningCards.set(taskId, handleClick);
       try {
         await (interaction ? showPrivately() : showInChannel());
       } catch (error) {
         console.error('Failed to send the agent progress message:', error);
       }
     },
-    // The messages stay, without Stop. Show plan then reads the plan from the task log.
-    async close(title) {
-      collector?.stop();
-      if (interaction && planView) enqueue(() => planView.update({ components: [] }));
-      if (channelMessage) {
-        const savedPlanButton = { ...PLAN_BUTTON, id: `${SAVED_PLAN_PREFIX}${taskId}` };
-        enqueue(() => channelMessage.edit({ content: title, components: [buttonRow(savedPlanButton)] }));
-      }
+    async close() {
+      closed = true;
+      runningCards.delete(taskId);
+      if (planView) enqueue(() => planView.update());
       await lastChange;
     },
   };
 }
 
-module.exports = {
-  NOT_REQUESTER_TEXT,
-  SAVED_PLAN_PREFIX,
-  createProgressCard,
-  planText,
-  privatePayload,
-};
+// Buttons can outlive their task, so later clicks are answered from the task log.
+function endedTaskReply(action, taskId, userId) {
+  const { agentTasks, profile } = initializeRuntimeConfig();
+  const task = agentTasks.detail(profile, taskId);
+  if (!task) return 'This task is no longer available.';
+  if (task.userId !== userId) return NOT_REQUESTER_TEXT;
+  return action === 'plan' ? planText(task.steps) : 'This task has already ended.';
+}
+
+async function handleAgentButton(interaction) {
+  const [, action, taskId] = (interaction.isButton() && interaction.customId.match(BUTTON_ID)) || [];
+  if (!action) return false;
+  try {
+    const handleClick = runningCards.get(taskId);
+    if (handleClick) await handleClick(interaction, action);
+    else await interaction.reply(privatePayload(endedTaskReply(action, taskId, interaction.user.id)));
+  } catch (error) {
+    console.error('Failed to answer an agent button:', error);
+  }
+  return true;
+}
+
+module.exports = { createProgressCard, handleAgentButton };
