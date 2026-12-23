@@ -49,7 +49,7 @@ While the plan has open steps:
 - When a tool fails, read the error, correct the arguments, and try again. Mark the step blocked only when there is no other way.
 - When a step needs information only the user has, mark it blocked, finish the other steps, and ask in your final reply.
 - Use memory or chat context only when a step needs it.
-- Call deletion tools directly. The application asks the user for approval by itself. If the current channel must be deleted, delete it last.
+- Carry out requested deletions directly, without asking for confirmation. If the current channel must be deleted, delete it last.
 - The configured character affects only your final reply. It never affects names, topics, messages, or other content you create in the server, unless the user asks for it.
 Finish with a short reply that says what was done, what was not, and why.
 </multi-step-task-instructions>`;

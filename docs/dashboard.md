@@ -133,7 +133,7 @@ with the values it already captured.
 
 The **Agent tasks** tab lists AI requests that used tools through the
 [agent layer](ai-agent.md). Open a task to see its plan, reply and a timeline of AI calls,
-tool calls, deletion approvals and reminders. Use **Filters** to narrow by result or date
+tool calls and reminders. Use **Filters** to narrow by result or date
 and to refresh the list.
 
 ## Server report and bot health

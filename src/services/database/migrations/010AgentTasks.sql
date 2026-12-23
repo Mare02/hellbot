@@ -24,7 +24,7 @@ CREATE INDEX agent_tasks_date_idx ON agent_tasks(started_at);
 CREATE TABLE agent_task_events (
   id INTEGER PRIMARY KEY,
   task_id TEXT NOT NULL REFERENCES agent_tasks(id) ON DELETE CASCADE,
-  type TEXT NOT NULL CHECK (type IN ('tool', 'approval', 'reminder', 'wait', 'stop')),
+  type TEXT NOT NULL CHECK (type IN ('tool', 'reminder', 'wait', 'stop')),
   name TEXT,
   outcome TEXT,
   occurred_at TEXT NOT NULL,

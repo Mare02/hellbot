@@ -301,6 +301,7 @@ module.exports = {
           ? createAgentRun({
               channel: toolOptions.channel,
               user: toolOptions.user,
+              interaction: toolOptions.interaction,
               toolSet,
               messageIds: toolTraceMessageIds,
               taskId: runId,

@@ -49,6 +49,16 @@ function toLine(value, maxLength) {
   return line.length > maxLength ? `${line.slice(0, maxLength - 1).toWellFormed()}…` : line;
 }
 
+function renderSteps(steps) {
+  const render = (withNotes) =>
+    steps
+      .map(({ title, status, note }, index) =>
+        `${STATUS_ICONS[status]} ${index + 1}. ${title}${withNotes && note ? ` (${note})` : ''}`)
+      .join('\n');
+  const detailed = render(true);
+  return detailed.length <= RENDER_LIMIT ? detailed : render(false);
+}
+
 function createPlan() {
   let steps = [];
 
@@ -90,13 +100,6 @@ function createPlan() {
     return steps.map(({ title, status }, index) => ({ step: index + 1, title, status }));
   }
 
-  function renderSteps(withNotes) {
-    return steps
-      .map(({ title, status, note }, index) =>
-        `${STATUS_ICONS[status]} ${index + 1}. ${title}${withNotes && note ? ` (${note})` : ''}`)
-      .join('\n');
-  }
-
   return {
     update,
     get active() {
@@ -108,11 +111,7 @@ function createPlan() {
     hasBlocked: () => steps.some((step) => step.status === 'blocked'),
     details: () => steps.map(({ title, status, note }) => ({ title, status, note: note || null })),
     openSteps: () => listSteps().filter((step) => OPEN_STATUSES.includes(step.status)),
-    render() {
-      const detailed = renderSteps(true);
-      return detailed.length <= RENDER_LIMIT ? detailed : renderSteps(false);
-    },
   };
 }
 
-module.exports = { createPlan, updatePlanDefinition: definition };
+module.exports = { createPlan, renderSteps, updatePlanDefinition: definition };

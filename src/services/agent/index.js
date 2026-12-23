@@ -3,25 +3,25 @@ const { isToolEnabled } = require('../ai-tools');
 const { agentPlanPrompt, agentToolLoadingPrompt } = require('../../utils/aiPrompts');
 const { createPlan, updatePlanDefinition } = require('./plan');
 const { createToolLoader } = require('./toolGroups');
-const { createProgressCard, askForApproval } = require('./discordUi');
+const { createProgressCard } = require('./discordUi');
 const { createTaskLog } = require('./taskLog');
 
 const MAX_REMINDERS = 3;
 const RETRY_DELAYS_MS = [20000, 40000];
 const RETRYABLE_STATUSES = [429, 500, 502, 503, 504];
-const DELETION_PREFIX = 'delete_server_';
-const CARD_TITLES = {
+const FINAL_TITLES = {
   completed: 'Finished',
   incomplete: 'Not everything could be finished',
   stopped: 'Stopped',
   failed: 'Stopped because of an error',
 };
 
-// Adds planning, on-demand tools, progress, and deletion approval to one AI tool loop.
+// Adds planning, on-demand tools, and progress to one AI tool loop.
 // Returns null when the requester has no server management tools or the layer is disabled.
 function createAgentRun({
   channel,
   user,
+  interaction,
   toolSet,
   messageIds,
   taskId,
@@ -46,8 +46,10 @@ function createAgentRun({
     signal.addEventListener('abort', () => resolve(null), { once: true });
   });
   const card = createProgressCard({
+    taskId,
     channel,
     user,
+    interaction,
     messageIds,
     onStop: () => {
       if (!stopController.signal.aborted) log.event({ type: 'stop' });
@@ -55,47 +57,15 @@ function createAgentRun({
     },
   });
   let reminders = 0;
-  let deletionsApproved = false;
   let lastAnswer = null;
-
-  const renderCard = (title) => `**${title}**\n${plan.render()}`;
 
   async function updatePlan(args) {
     const openBefore = plan.openSteps().length;
     const result = plan.update(args);
     if (plan.openSteps().length < openBefore) reminders = 0;
     log.steps(plan.details());
-    await card.show(renderCard('Working on it'));
+    await card.show(plan.details());
     return result;
-  }
-
-  // Returns the approval message ID, so "delete recent messages" ignores anything posted later.
-  async function approveDeletion(toolName, args) {
-    if (!plan.active || deletionsApproved) return undefined;
-    const askedAt = Date.now();
-    const { answer, messageId } = await askForApproval({
-      channel,
-      user,
-      messageIds,
-      signal,
-      toolName,
-      args,
-    });
-    log.event({
-      type: 'approval',
-      name: toolName,
-      outcome: signal.aborted ? 'stopped' : answer,
-      startedAt: askedAt,
-      durationMs: Date.now() - askedAt,
-    });
-    if (signal.aborted) throw new Error('The user stopped this task.');
-    if (answer === 'approve_all') deletionsApproved = true;
-    if (!answer.startsWith('approve')) {
-      throw new Error(
-        `The user ${answer === 'decline' ? 'declined' : 'did not approve'} this deletion. Do not retry it. Mark the step skipped and continue with the rest.`
-      );
-    }
-    return messageId;
   }
 
   function guardHandler(name, handler) {
@@ -106,8 +76,7 @@ function createAgentRun({
         throw new Error(`${name} was not loaded yet. It is available now; call it again using its listed parameters.`);
       }
       lastAnswer = null;
-      if (!name.startsWith(DELETION_PREFIX)) return handler(args);
-      return handler(args, { beforeMessageId: await approveDeletion(name, args) });
+      return handler(args);
     };
   }
 
@@ -201,7 +170,7 @@ function createAgentRun({
       else if (error && (!plan.active || plan.openSteps().length)) status = 'failed';
       else if (plan.openSteps().length || plan.hasBlocked()) status = 'incomplete';
       log.finish({ status, reply, error: error?.message });
-      if (plan.active) await card.close(renderCard(CARD_TITLES[status]));
+      await card.close(FINAL_TITLES[status]);
     },
   };
 }

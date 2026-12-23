@@ -21,7 +21,6 @@ import {
   IconHandStop,
   IconHourglass,
   IconRefresh,
-  IconShieldCheck,
   IconSparkles,
   IconTool,
 } from '@tabler/icons-react';
@@ -48,17 +47,9 @@ const STEP_STATUSES = {
   skipped: { label: 'Skipped', color: 'gray' },
   blocked: { label: 'Blocked', color: 'red' },
 };
-const APPROVALS = {
-  approve: 'approved',
-  approve_all: 'approved for the whole task',
-  decline: 'declined',
-  timeout: 'not answered',
-  stopped: 'task stopped',
-};
 const EVENT_ICONS = {
   ai: IconSparkles,
   tool: IconTool,
-  approval: IconShieldCheck,
   reminder: IconBellRinging,
   wait: IconHourglass,
   stop: IconHandStop,
@@ -95,16 +86,14 @@ function StatusBadge({ status, options = STATUSES }) {
 function eventTitle(event) {
   if (event.type === 'ai') return event.model || 'AI call';
   if (event.type === 'tool') return event.name || 'Unknown tool';
-  if (event.type === 'approval') {
-    return `Approval for ${event.name}: ${APPROVALS[event.outcome] || event.outcome}`;
-  }
   if (event.type === 'reminder') {
     return event.outcome === 'open_steps'
       ? 'Told to continue: the plan had open steps'
       : 'Told to continue: the response was empty';
   }
   if (event.type === 'wait') return `Waited after provider error ${event.outcome}`;
-  return 'Stop pressed';
+  if (event.type === 'stop') return 'Stop pressed';
+  return event.name || event.type;
 }
 
 function EventDetail({ profile, event }) {
@@ -148,7 +137,7 @@ function Timeline({ profile, task }) {
   return (
     <Accordion multiple value={opened} onChange={setOpened}>
       {events.map((event) => {
-        const Icon = EVENT_ICONS[event.type];
+        const Icon = EVENT_ICONS[event.type] || IconTool;
         return (
           <Accordion.Item value={event.key} key={event.key}>
             <Accordion.Control icon={<Icon size={16} stroke={1.7} />}>
