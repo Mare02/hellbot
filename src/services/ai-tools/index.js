@@ -28,7 +28,7 @@ function filterEnabledTools(request) {
 
 async function createToolSet(channel, options = {}) {
   const memoryToolSet = registry.some(
-    (tool) => tool.group === 'Server memory' && isToolEnabled(tool.name)
+    (tool) => tool.group === 'Memory' && isToolEnabled(tool.name)
   )
     ? await createMemoryToolSet({ ...options, channel })
     : { toolDefinitions: [], toolHandlers: {} };
