@@ -49,7 +49,7 @@ module.exports = Object.freeze([
   {
     name: 'search_memory',
     description:
-      'For every genuine information-seeking question or request, call this as the first and only tool in its call. After its result returns, always call get_chat_context as a separate second tool, even if no relevant saved notes were found. Applies to general information, advice, decisions, Hellbot, the user, server facts, history, tasks, preferences, and saved notes. Skip greetings, banter, reactions, statements, and obvious rhetorical questions. For open task lists, use kind task, status open, empty query, and limit 10. For specific task/history questions, use kind task and relevant terms without a status filter unless asked. For "what do you remember/save?", use an empty query and limit 10 with no kind/status filters. Matches words, not semantic meaning; try alternate keywords if nothing matches.',
+      'Search saved server notes. Call this whenever the answer could depend on this server, its members, plans, events, schedules, prices, limits, house rules, places, names, responsibilities, tasks, preferences, or anything saved, even if the question sounds general. If the notes do not contain the answer, call get_chat_context before answering. Skip it for greetings, banter, and questions whose correct answer is the same in any server. For open task lists, use kind task, status open, empty query, and limit 10. For specific task/history questions, use kind task and relevant terms without a status filter unless asked. For "what do you remember/save?", use an empty query and limit 10 with no kind/status filters. Matches words, not semantic meaning; try alternate keywords if nothing matches.',
     group: 'Memory',
   },
   {
