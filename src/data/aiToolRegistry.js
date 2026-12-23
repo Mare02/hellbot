@@ -330,6 +330,12 @@ module.exports = Object.freeze([
     group: 'Guild management',
   },
   {
+    name: 'send_direct_message',
+    description:
+      'Send a private message to a member of the server. Available only to the bot owner, in the dashboard chat and in owner direct messages.',
+    group: 'Guild management',
+  },
+  {
     name: 'send_server_channel_message',
     description:
       'Send a text message to a text/announcement channel, thread, or forum post in the configured Hellbot server. Only post content explicitly requested by the user. Sending may unarchive a thread. Mentions are sent without ping notifications.',

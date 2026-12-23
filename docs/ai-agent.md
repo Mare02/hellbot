@@ -50,12 +50,12 @@ Tasks are kept for 30 days. Known secrets and credential fields are redacted, an
 
 Disable `load_tools` and `update_plan` in the dashboard. With both disabled, requests are identical to the plain tool loop.
 
-Saving any setting in the dashboard stores these two tool names in the profile. Code from before this feature rejects unknown tool names and also refuses schema versions 10 and later, so it will not start with this database. To go back to such code, stop the bot and dashboard, back up the database, and run the following. It deletes the agent task log and all dashboard chats:
+Saving any setting in the dashboard stores these tool names, and `send_direct_message`, in the profile. Code from before this feature rejects unknown tool names and also refuses schema versions 10 and later, so it will not start with this database. To go back to such code, stop the bot and dashboard, back up the database, and run the following. It deletes the agent task log and all dashboard chats:
 
 ```sql
 UPDATE profile_configs
 SET config_json = json_remove(config_json, '$.ai.tools.load_tools', '$.ai.tools.update_plan',
-  '$.features.ownerDirectMessages');
+  '$.ai.tools.send_direct_message', '$.features.ownerDirectMessages');
 DROP TABLE chat_messages;
 DROP TABLE chats;
 DROP TABLE agent_task_events;

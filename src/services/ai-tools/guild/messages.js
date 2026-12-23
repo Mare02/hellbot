@@ -1,5 +1,6 @@
 const { ChannelType, PermissionFlagsBits, SnowflakeUtil } = require('discord.js');
 const { assertAuthorizedServer, canUseServerTools } = require('./access');
+const config = require('../../../utils/config');
 
 const getMessagesDefinition = {
   type: 'function',
@@ -32,6 +33,23 @@ const sendMessageDefinition = {
         content: { type: 'string', minLength: 1, maxLength: 2000, description: 'Message text to post.' },
       },
       required: ['channel_id', 'content'],
+      additionalProperties: false,
+    },
+  },
+};
+
+const directMessageDefinition = {
+  type: 'function',
+  function: {
+    name: 'send_direct_message',
+    description: 'Send a private (direct) message from Hellbot to one member of the configured Hellbot server. Use only when the owner asks for a private message or DM. Find the exact user ID with search_server_members first. Hellbot does not read replies from members, so do not promise to pass one on.',
+    parameters: {
+      type: 'object',
+      properties: {
+        user_id: { type: 'string', description: 'The exact Discord user ID of the member.' },
+        content: { type: 'string', minLength: 1, maxLength: 2000, description: 'Message text to send.' },
+      },
+      required: ['user_id', 'content'],
       additionalProperties: false,
     },
   },
@@ -162,10 +180,12 @@ function serializeMessage(message) {
   };
 }
 
-function createServerMessageToolSet({ guild, user, toolTraceMessageIds = new Set() } = {}) {
+function createServerMessageToolSet({ channel, guild, user, toolTraceMessageIds = new Set() } = {}) {
   if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
   const ensureAccess = () => assertAuthorizedServer(guild, user);
+  // Only the owner, in a conversation that is not in the server, may message members privately.
+  const canSendDirectMessages = user.id === config.owner.id && !channel?.guild;
 
   async function fetchTargetChannel(channelId) {
     if (!isSnowflake(channelId)) throw new Error('Provide a valid Discord channel ID.');
@@ -274,6 +294,26 @@ function createServerMessageToolSet({ guild, user, toolTraceMessageIds = new Set
       });
       // Discord returns the saved message; reading it back would unnecessarily require Read Message History.
       return { success: true, message: serializeMessage(sentMessage) };
+    },
+
+    send_direct_message: async ({ user_id: userId, content } = {}) => {
+      ensureAccess();
+      if (!isSnowflake(userId)) throw new Error('Provide a valid Discord user ID.');
+      if (typeof content !== 'string' || !content.trim() || content.length > 2000) {
+        throw new Error('Message content must contain 1 to 2000 characters.');
+      }
+      const member = await guild.members.fetch({ user: userId, force: true }).catch((error) => {
+        if (error.code === 10007) throw new Error('This user is not a member of the configured Hellbot server.');
+        throw error;
+      });
+      if (member.user.bot) throw new Error('Private messages cannot be sent to bots.');
+      try {
+        await member.send({ content, allowedMentions: { parse: [] } });
+      } catch (error) {
+        if (error.code === 50007) throw new Error('This member does not accept private messages from the bot.');
+        throw error;
+      }
+      return { success: true, recipient: { userId, username: member.user.username }, content };
     },
 
     edit_server_channel_message: async ({ channel_id: channelId, message_id: messageId, content } = {}) => {
@@ -425,10 +465,13 @@ function createServerMessageToolSet({ guild, user, toolTraceMessageIds = new Set
     },
   };
 
+  if (!canSendDirectMessages) delete toolHandlers.send_direct_message;
+
   return {
     toolDefinitions: [
       getMessagesDefinition,
       sendMessageDefinition,
+      ...(canSendDirectMessages ? [directMessageDefinition] : []),
       editMessageDefinition,
       pinnedMessagesDefinition,
       pinMessageDefinition,

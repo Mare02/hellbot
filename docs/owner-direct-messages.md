@@ -16,6 +16,7 @@ The bot owner can chat with Hellbot and manage the server by writing to it in a 
 | Order | Messages are answered one at a time, so a request is not carried out twice when several messages arrive quickly. Stop ends the running request. |
 | Plan | The plan and Stop are shown directly, and the plan is updated for as long as the task runs. |
 | Deletions | Run directly when the owner clearly asks for them, as in the server. |
+| Private messages to members | The owner can ask Hellbot to send one with `send_direct_message`, here and in the [dashboard chat](dashboard-chat.md), not from server channels. Replies from members are not read. |
 | Memory | Server notes can be read. A note saved here is visible to the whole server, so the AI is told to ask first unless the owner said that it is for the server. This is prompt guidance, not enforced by the application. See [AI server memory](ai-memory.md). |
 | Forwarded messages | Marked for the model as text by an unknown author, so they are treated as information and not as the owner's request. |
 | Errors | The owner gets a short message when a request fails. |

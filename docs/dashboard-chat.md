@@ -9,6 +9,7 @@ The owner can talk to Hellbot in a sidebar of the dashboard. Open it with the bo
 | Access | Every request runs as the protected `owner.id`. The dashboard has no login, so anyone who can open it can manage the server through the chat. |
 | Server | Chosen by the application: `homeServerId` in production, `testingServerId` in development. |
 | Changes | Requested changes and deletions run directly, without confirmation. |
+| Private messages | Hellbot can send a private message to a member of the server when asked. It does not read their reply. |
 | Context | The last 20 messages of the chat, up to 20,000 characters in total. The AI reads older ones with `get_chat_context`. |
 | One answer at a time | A second message is refused while an answer is running, also from another chat. |
 | Progress | Plan steps and finished tools appear live. The name of a tool that is still running is not shown. |
