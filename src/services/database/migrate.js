@@ -13,6 +13,8 @@ const MIGRATIONS = [
   { version: 9, file: '009GuildActivity.sql' },
   { version: 10, file: '010AgentTasks.sql' },
   { version: 11, file: '011DashboardChats.sql' },
+  { version: 12, file: '012ChatImages.sql' },
+  { version: 13, file: '013ChatTools.sql' },
 ];
 
 function migrateDatabase(database) {

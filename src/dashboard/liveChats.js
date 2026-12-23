@@ -17,8 +17,12 @@ function createLiveChats(database, profile) {
   // The bot answers only messages that it has accepted, so older queued ones were never delivered.
   chats.interruptAll(profile, { queuedOnly: true });
 
-  const withProgress = (message) =>
-    message.role === 'bot' ? { ...message, progress: agentTasks.progress(message.id) } : message;
+  function withProgress(message) {
+    if (message.role !== 'bot') return message;
+    const steps = agentTasks.steps(message.id);
+    const { tools } = message;
+    return { ...message, progress: steps.length || tools.length ? { steps, tools } : null };
+  }
 
   function send(response, event, data) {
     response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -67,9 +71,11 @@ function createLiveChats(database, profile) {
   return {
     list: () => chats.list(profile),
 
-    async sendMessage(chatId, content) {
+    image: (chatId, imageId) => chats.image(profile, chatId, imageId),
+
+    async sendMessage(chatId, content, images) {
       await assertBotReady();
-      const { chatId: id, requestId, replyId } = chats.start(profile, chatId, content);
+      const { chatId: id, requestId, replyId } = chats.start(profile, chatId, content, images);
       publish(id, requestId, replyId);
       await startRun(id, replyId);
       return { chatId: id };

@@ -94,6 +94,8 @@ function createApi(database, port, { liveChats, onSecretsChanged = () => {} }) {
     next();
   });
   router.use(createOriginCheck(port));
+  // Chat messages carry attached images. A body parsed here is not parsed again below.
+  router.use('/chats', express.json({ limit: '6mb' }));
   router.use(express.json({ limit: '128kb' }));
   router.use((request, response, next) => {
     request.actor = actor;

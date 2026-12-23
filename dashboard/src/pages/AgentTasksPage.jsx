@@ -344,7 +344,7 @@ export default function AgentTasksPage({ profile }) {
           ) : (
             <Empty>
               No agent tasks match these filters. A task appears when an authorized user asks Hellbot
-              for something that needs tools.
+              for something that takes several steps.
             </Empty>
           )}
           <ListPagination list={list} />

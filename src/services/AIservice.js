@@ -94,10 +94,11 @@ function buildRequestMessages(userPrompt, systemPrompt, imageUrl) {
   if (systemPrompt) {
     requestMessages.push({ role: 'system', content: `Context: ${systemPrompt}` });
   }
-  const content = imageUrl
+  const images = [imageUrl].flat().filter(Boolean);
+  const content = images.length
     ? [
         { type: 'text', text: userPrompt },
-        { type: 'image_url', image_url: { url: imageUrl } },
+        ...images.map((url) => ({ type: 'image_url', image_url: { url } })),
       ]
     : userPrompt;
   requestMessages.push({ role: 'user', content });
@@ -292,7 +293,7 @@ module.exports = {
       const toolSet = shouldEnableTools
         ? await createToolSet(toolOptions.channel, {
             ...toolOptions,
-            promptImageUrl: imageUrl,
+            promptImageUrls: [imageUrl].flat().filter(Boolean),
             toolTraceMessageIds,
           })
         : null;
@@ -311,6 +312,7 @@ module.exports = {
               allowToolLoading: provider !== 'groq',
               signal: toolOptions.signal,
               onChange: toolOptions.onProgress,
+              onTool: toolOptions.onTool,
             })
           : null;
       const effectiveSystemPrompt = shouldEnableTools

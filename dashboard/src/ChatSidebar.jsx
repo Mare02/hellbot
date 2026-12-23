@@ -4,6 +4,8 @@ import {
   Alert,
   Anchor,
   AppShell,
+  CloseButton,
+  FileButton,
   Group,
   Loader,
   ScrollArea,
@@ -19,6 +21,7 @@ import {
   IconCheck,
   IconChevronDown,
   IconCircle,
+  IconPhotoPlus,
   IconPlayerSkipForward,
   IconPlayerStopFilled,
   IconPlus,
@@ -27,6 +30,7 @@ import {
 } from '@tabler/icons-react';
 import { api, dateLabel } from './api';
 import BotAvatar from './BotAvatar';
+import { MAX_IMAGES, useImageAttachments } from './chatImages';
 import { ResourceState } from './components';
 import { useLiveChat } from './useLiveChat';
 import { useResource } from './useResource';
@@ -74,9 +78,11 @@ function Progress({ progress, onOpenTasks }) {
               {name}{outcome === 'error' && ' (failed)'}
             </Text>
           ))}
-          <Anchor component="button" type="button" size="xs" pl="sm" onClick={onOpenTasks}>
-            Open Agent tasks
-          </Anchor>
+          {steps.length > 0 && (
+            <Anchor component="button" type="button" size="xs" pl="sm" onClick={onOpenTasks}>
+              Open Agent tasks
+            </Anchor>
+          )}
         </Text>
       )}
     </Stack>
@@ -149,25 +155,52 @@ function ChatList({ onOpen, onDeleted }) {
   );
 }
 
-function Composer({ inputRef, chatId, activeMessage, isStopping, onStopping, onSend, onSent }) {
+function Request({ message }) {
+  const { chatId, content, images } = message;
+  return (
+    <Stack gap={4} align="flex-end">
+      {images.length > 0 && (
+        <Group gap={4} justify="flex-end">
+          {images.map((id) => {
+            const url = `/api/chats/${chatId}/images/${id}`;
+            return (
+              <a key={id} href={url} target="_blank" rel="noreferrer">
+                <img src={url} alt="Attached image" className="chat-image" />
+              </a>
+            );
+          })}
+        </Group>
+      )}
+      {content && <Text size="sm" className="chat-text chat-request">{content}</Text>}
+    </Stack>
+  );
+}
+
+function Composer({ inputRef, chatId, attachments, activeMessage, isStopping, onStopping, onSend, onSent }) {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  const resetFiles = useRef(null);
+
+  const { images, isPreparing } = attachments;
+  // Sending early would leave out an image that is still being prepared.
+  const canSend = !isPreparing && (Boolean(draft.trim()) || images.length > 0);
 
   useEffect(() => setError(null), [chatId]);
 
   async function send() {
     const content = draft.trim();
-    if (!content || sending || activeMessage) return;
+    if (!canSend || sending || activeMessage) return;
     setSending(true);
     onSend();
     setError(null);
     try {
       const result = await api(chatId ? `/chats/${chatId}/messages` : '/chats', {
         method: 'POST',
-        body: { content },
+        body: { content, images: images.map(({ type, data }) => ({ type, data })) },
       });
       setDraft((current) => (current === draft ? '' : current));
+      attachments.remove(images.map(({ key }) => key));
       onSent(chatId, result.chatId);
     } catch (failure) {
       setError(failure.message);
@@ -193,9 +226,33 @@ function Composer({ inputRef, chatId, activeMessage, isStopping, onStopping, onS
     send();
   }
 
+  function handlePaste(event) {
+    const { files } = event.clipboardData;
+    if (![...files].some((file) => file.type.startsWith('image/'))) return;
+    // Office apps copy text together with a picture of it, and the text must still be pasted.
+    if (!event.clipboardData.types.includes('text/plain')) event.preventDefault();
+    attachments.add(files);
+  }
+
   return (
     <Stack gap="xs">
-      {error && <Alert color="red" p="xs">{error}</Alert>}
+      {(error || attachments.error) && <Alert color="red" p="xs">{error || attachments.error}</Alert>}
+      {images.length > 0 && (
+        <Group gap="xs">
+          {images.map(({ key, url }) => (
+            <div key={key} className="chat-attachment">
+              <img src={url} alt="Image to send" className="chat-thumbnail" />
+              <CloseButton
+                size="xs"
+                radius="xl"
+                className="chat-attachment-remove"
+                aria-label="Remove image"
+                onClick={() => attachments.remove([key])}
+              />
+            </div>
+          ))}
+        </Group>
+      )}
       <Textarea
         ref={inputRef}
         aria-label="Message Hellbot"
@@ -207,7 +264,34 @@ function Composer({ inputRef, chatId, activeMessage, isStopping, onStopping, onS
         value={draft}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onKeyDown={handleKeyDown}
+        onPaste={handlePaste}
         classNames={{ input: 'chat-input', section: 'chat-input-action' }}
+        leftSectionWidth={44}
+        leftSectionPointerEvents="all"
+        leftSection={
+          <FileButton
+            multiple
+            accept="image/png,image/jpeg,image/gif,image/webp"
+            onChange={(files) => {
+              attachments.add(files);
+              resetFiles.current?.();
+            }}
+            resetRef={resetFiles}
+          >
+            {(props) => (
+              <ActionIcon
+                {...props}
+                variant="subtle"
+                color="gray"
+                size={30}
+                aria-label="Attach images"
+                disabled={images.length >= MAX_IMAGES}
+              >
+                <IconPhotoPlus size={18} />
+              </ActionIcon>
+            )}
+          </FileButton>
+        }
         rightSectionWidth={44}
         rightSectionPointerEvents="all"
         rightSection={
@@ -220,8 +304,8 @@ function Composer({ inputRef, chatId, activeMessage, isStopping, onStopping, onS
               variant="filled"
               size={30}
               aria-label="Send"
-              loading={sending}
-              disabled={!draft.trim()}
+              loading={sending || isPreparing}
+              disabled={!canSend}
               onClick={send}
             >
               <IconArrowUp size={18} />
@@ -249,6 +333,7 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenTasks }) {
   const lastMessage = messages.at(-1);
   const activeMessage = isActive(lastMessage) ? lastMessage : null;
   const isStopping = Boolean(activeMessage) && stoppingId === activeMessage.id;
+  const attachments = useImageAttachments();
 
   useEffect(() => {
     let isCurrent = true;
@@ -292,7 +377,7 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenTasks }) {
 
   return (
     <>
-      <AppShell.Section p="sm">
+      <AppShell.Section p="sm" {...attachments.dropTarget}>
         <Group wrap="nowrap" gap="xs">
           <UnstyledButton
             flex={1}
@@ -323,6 +408,7 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenTasks }) {
         type="auto"
         px="sm"
         viewportRef={viewport}
+        {...attachments.dropTarget}
         onScrollPositionChange={isListOpened ? undefined : trackScroll}
       >
         {isListOpened ? (
@@ -337,9 +423,7 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenTasks }) {
             )}
             {messages.map((message) =>
               message.role === 'owner' ? (
-                <Text key={message.id} size="sm" className="chat-text chat-request">
-                  {message.content}
-                </Text>
+                <Request key={message.id} message={message} />
               ) : (
                 <Reply
                   key={message.id}
@@ -353,13 +437,14 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenTasks }) {
           </Stack>
         )}
       </AppShell.Section>
-      <AppShell.Section p="sm" display={isListOpened ? 'none' : undefined}>
+      <AppShell.Section p="sm" display={isListOpened ? 'none' : undefined} {...attachments.dropTarget}>
         {!connected && (
           <Text size="xs" c="orange" mb="xs" role="status">Connection lost. Reconnecting…</Text>
         )}
         <Composer
           inputRef={input}
           chatId={chatId}
+          attachments={attachments}
           activeMessage={activeMessage}
           isStopping={isStopping}
           onStopping={setStoppingId}

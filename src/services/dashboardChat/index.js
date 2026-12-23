@@ -18,7 +18,7 @@ let active = null;
 
 const chats = () => initializeRuntimeConfig().chats;
 
-function toEntry({ id, role, content, status, createdAt }, textLimit) {
+function toEntry({ id, role, content, status, createdAt, images }, textLimit) {
   const isCut = content?.length > textLimit;
   return {
     messageId: id,
@@ -27,8 +27,11 @@ function toEntry({ id, role, content, status, createdAt }, textLimit) {
     content: isCut ? `${content.slice(0, textLimit).toWellFormed()}…` : content,
     ...(isCut ? { cut: true } : {}),
     ...(status && status !== 'completed' ? { status } : {}),
+    ...(images.length ? { images: images.length } : {}),
   };
 }
+
+const toDataUrl = ({ type, data }) => `data:${type};base64,${data.toString('base64')}`;
 
 // Takes messages from newest to oldest until the shared limit is used, and returns them oldest first.
 function toEntries(messages, textLimit) {
@@ -48,7 +51,13 @@ function createContextHandler(chatId, beforeId) {
     if (messageId) {
       const message = chats().message(messageId);
       if (message?.chatId !== chatId) throw new Error('This message was not found in the current chat.');
-      return { success: true, messages: [toEntry(message, HISTORY_TEXT_LIMIT)] };
+      return {
+        success: true,
+        messages: [toEntry(message, HISTORY_TEXT_LIMIT)],
+        __aiVisionImages: chats()
+          .images(message.id)
+          .map((image) => ({ messageId: message.id, attachmentId: String(image.id), url: toDataUrl(image) })),
+      };
     }
     const requested = Number.parseInt(limit, 10) || DEFAULT_CONTEXT_LENGTH;
     const length = Math.min(MAX_CONTEXT_LENGTH, Math.max(1, requested));
@@ -57,15 +66,27 @@ function createContextHandler(chatId, beforeId) {
   };
 }
 
+// Lets a tool use an image from an earlier message of the same chat.
+function createImageLookup(chatId) {
+  return (messageId, imageId) => {
+    const image =
+      chats().message(messageId)?.chatId === chatId &&
+      chats().images(messageId).find(({ id }) => String(id) === String(imageId));
+    if (!image) throw new Error('This image was not found in the current chat.');
+    return toDataUrl(image);
+  };
+}
+
 async function generateReply({ id, chatId }, { client, signal, onChange }) {
   const [request, ...earlier] = chats().earlier(chatId, id, HISTORY_LENGTH + 1);
   const history = toEntries(earlier, ENTRY_TEXT_LIMIT);
   const guild = await fetchManagedGuild(client);
+  const images = chats().images(request.id).map(toDataUrl);
   let failure = null;
   const content = await usePrompt(
-    request.content,
+    request.content || '(Image without text.)',
     [characterPrompt(), dashboardChatPrompt({ guild, history })].join('\n\n'),
-    undefined,
+    images.length ? images : undefined,
     undefined,
     {
       channel: { id: chatId, name: CHANNEL_NAME },
@@ -76,6 +97,15 @@ async function generateReply({ id, chatId }, { client, signal, onChange }) {
       runId: id,
       signal,
       onProgress: onChange,
+      onTool: (tool) => {
+        try {
+          chats().addTool(id, tool);
+          onChange();
+        } catch (error) {
+          console.error('Failed to save a dashboard chat tool:', error);
+        }
+      },
+      chatImage: createImageLookup(chatId),
       onError: (error) => {
         failure = error;
       },

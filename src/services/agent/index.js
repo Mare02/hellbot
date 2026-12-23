@@ -27,6 +27,7 @@ function createAgentRun({
   allowToolLoading = true,
   signal: callerSignal,
   onChange,
+  onTool,
 }) {
   const hasServerTools = Object.values(toolSet.toolGroups).some((names) =>
     names.some((name) => isToolEnabled(name))
@@ -166,6 +167,7 @@ function createAgentRun({
         durationMs: Date.now() - startedAt,
         detail: { arguments: args, result },
       });
+      onTool?.({ name, outcome: success ? 'success' : 'error' });
     },
 
     async finish({ reply, error } = {}) {

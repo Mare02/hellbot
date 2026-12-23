@@ -64,7 +64,7 @@ database or silently continue with defaults.
   including the request text and sanitized tool arguments and results, kept for 30 days
   (migration 010). See [AI agent layer](ai-agent.md#task-log).
 - `chats` and `chat_messages`: the owner's dashboard conversations, kept until they are deleted
-  (migration 011). See [dashboard chat](dashboard-chat.md).
+  (migration 011), and `chat_images` holds the images attached to them (migration 012). Each reply keeps the names of its tools (migration 013). See [dashboard chat](dashboard-chat.md).
 - `config_history`: profile or shared audit events with non-secret snapshots and
   metadata. Imports and subsequent configuration/key operations are recorded transactionally.
 

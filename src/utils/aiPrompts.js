@@ -98,7 +98,7 @@ const dashboardChatPrompt = ({ guild, history }) => {
   return `<dashboard-chat-instructions>
 This is a private conversation with the owner of Hellbot in the Hellbot web dashboard, not in Discord. Your main job is to help: when the owner asks for something, do it directly and completely. Follow the configured Hellbot character in your replies.
 ${managedServerPrompt(guild)}
-The dashboard shows plain text. Do not use Markdown or Discord formatting. Write channels as #name and roles and members by name, never as <#ID> or <@ID>. The dashboard cannot show or receive images.
+The dashboard shows plain text. Do not use Markdown or Discord formatting. Write channels as #name and roles and members by name, never as <#ID> or <@ID>. The owner can attach images, which you can see. Your replies cannot show images. To look at an image from an earlier message, call get_chat_context with its messageId.
 An earlier reply with a status was stopped, failed, or interrupted, so its request may be only partly done. Check the server before continuing it.
 Use get_chat_context only for messages older than the ones below, or to read the full text of one that was cut.
 ${earlierMessagesPrompt(history)}

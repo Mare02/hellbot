@@ -4,7 +4,8 @@ const { profileEnvSchema } = require('../config/schema');
 const TITLE_LENGTH = 60;
 const ACTIVE = "status IN ('queued', 'running')";
 const MESSAGE_FIELDS = `m.id, m.chat_id AS chatId, m.role, m.content, m.status, m.error,
-  m.created_at AS createdAt, m.completed_at AS completedAt`;
+  m.created_at AS createdAt, m.completed_at AS completedAt, m.tools_json AS tools,
+  (SELECT json_group_array(i.id) FROM chat_images i WHERE i.message_id = m.id) AS images`;
 
 function toTitle(content) {
   const line = content.replace(/\s+/g, ' ').trim();
@@ -19,6 +20,9 @@ function createId(timestamp, increment) {
 function chatError(status, message) {
   return Object.assign(new Error(message), { status, chatError: true });
 }
+
+const toMessage = (row) =>
+  row && { ...row, images: JSON.parse(row.images), tools: JSON.parse(row.tools) };
 
 // Shared by the dashboard, which starts messages, and the bot, which answers them.
 function createChatStore(database) {
@@ -53,6 +57,19 @@ function createChatStore(database) {
     INSERT INTO chat_messages (id, chat_id, role, content, status, created_at)
     VALUES (@id, @chatId, @role, @content, @status, @createdAt)
   `);
+  const insertImage = database.prepare(
+    'INSERT INTO chat_images (message_id, type, data) VALUES (?, ?, ?)'
+  );
+  const listImages = database.prepare(
+    'SELECT id, type, data FROM chat_images WHERE message_id = ? ORDER BY id'
+  );
+  const findImage = database.prepare(`
+    SELECT i.type, i.data FROM chat_images i JOIN chat_messages m ON m.id = i.message_id
+    WHERE m.chat_id = ? AND i.id = ?
+  `);
+  const insertTool = database.prepare(
+    "UPDATE chat_messages SET tools_json = json_insert(tools_json, '$[#]', json(?)) WHERE id = ?"
+  );
   const claimMessage = database.prepare(
     "UPDATE chat_messages SET status = 'running' WHERE id = ? AND status = 'queued'"
   );
@@ -82,7 +99,7 @@ function createChatStore(database) {
     return chat;
   }
 
-  const start = database.transaction((profile, chatId, content) => {
+  const start = database.transaction((profile, chatId, content, images) => {
     const env = profileEnvSchema.parse(profile);
     const chat = chatId ? requireChat(env, chatId) : null;
     const active = findActive.get(env);
@@ -97,9 +114,10 @@ function createChatStore(database) {
     const replyId = createId(timestamp, 1n);
     const id = chat?.id || requestId;
     if (chat) touchChat.run(createdAt, id);
-    else insertChat.run(id, profileId.get(env), toTitle(content), createdAt, createdAt);
+    else insertChat.run(id, profileId.get(env), toTitle(content) || 'Image', createdAt, createdAt);
     insertMessage.run({ id: requestId, chatId: id, role: 'owner', content, status: null, createdAt });
     insertMessage.run({ id: replyId, chatId: id, role: 'bot', content: null, status: 'queued', createdAt });
+    for (const { type, data } of images) insertImage.run(requestId, type, data);
     return { chatId: id, requestId, replyId };
   });
 
@@ -115,13 +133,20 @@ function createChatStore(database) {
     list: (profile) => listChats.all(profileEnvSchema.parse(profile)),
     read(profile, chatId) {
       const chat = requireChat(profile, chatId);
-      return { ...chat, messages: listMessages.all(chat.id) };
+      return { ...chat, messages: listMessages.all(chat.id).map(toMessage) };
     },
-    message: (id) => findMessage.get(String(id)) || null,
+    message: (id) => toMessage(findMessage.get(String(id))) || null,
     // Newest first.
-    earlier: (chatId, beforeId, limit) => listEarlier.all(chatId, beforeId, limit),
+    earlier: (chatId, beforeId, limit) => listEarlier.all(chatId, beforeId, limit).map(toMessage),
+    images: (messageId) => listImages.all(messageId),
+    addTool: (id, tool) => insertTool.run(JSON.stringify(tool), id),
+    image(profile, chatId, imageId) {
+      const image = findImage.get(requireChat(profile, chatId).id, imageId);
+      if (!image) throw chatError(404, 'This image was not found.');
+      return image;
+    },
     // The dashboard and bot write at the same time, so both reads and writes need the write lock.
-    start: (profile, chatId, content) => start.immediate(profile, chatId, content),
+    start: (profile, chatId, content, images = []) => start.immediate(profile, chatId, content, images),
     remove: (profile, chatId) => remove.immediate(profile, chatId),
     claim: (id) => claimMessage.run(id).changes > 0,
     finish(id, { status, content = null, error = null }) {

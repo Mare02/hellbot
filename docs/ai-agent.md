@@ -26,7 +26,7 @@ The limit of 50 tool rounds per request still applies.
 
 ## Task log
 
-Every agent run that calls a tool is stored in SQLite (`agent_tasks` and `agent_task_events`, migration 010) and shown in the dashboard under **AI → Agent tasks**. Plain conversation leaves no entry.
+Only agent runs with a plan are stored in SQLite (`agent_tasks` and `agent_task_events`, migration 010) and shown in the dashboard under **AI → Agent tasks**. Plain conversation and simple requests leave no entry.
 
 A task shows the request, who asked and where, its result, plan steps, reply, token usage, and a timeline of AI calls, tool calls with arguments and results, reminders, provider waits, and Stop. AI calls come from `ai_api_calls`, where `run_id` equals the task ID.
 

@@ -134,7 +134,7 @@ async function downloadGuildImage(url, fieldName) {
   return image;
 }
 
-function createServerGuildToolSet({ channel, guild, user, promptImageUrl } = {}) {
+function createServerGuildToolSet({ channel, guild, user, promptImageUrls = [], chatImage } = {}) {
   if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
   const ensureAccess = () => assertAuthorizedServer(guild, user);
@@ -232,12 +232,24 @@ function createServerGuildToolSet({ channel, guild, user, promptImageUrl } = {})
         changes[optionName] = await downloadGuildImage(requestedChanges[inputName], inputName);
       }
       if (usePromptImageForIcon) {
+        const [promptImageUrl, ...otherImages] = promptImageUrls;
+        if (otherImages.length) {
+          throw new Error('Several images are attached. Ask which one to use, and for only that one to be sent.');
+        }
         if (typeof promptImageUrl !== 'string' || !promptImageUrl) {
           throw new Error('No image was attached to the current AI prompt. Attach an image and try again.');
         }
-        changes.icon = await downloadGuildImage(promptImageUrl, 'icon_url');
+        // Dashboard attachments arrive as data URLs, which there is nothing to download from.
+        changes.icon = promptImageUrl.startsWith('data:image/')
+          ? promptImageUrl
+          : await downloadGuildImage(promptImageUrl, 'icon_url');
       }
-      if (hasContextImage) {
+      if (hasContextImage && chatImage) {
+        changes.icon = chatImage(
+          requestedChanges.icon_source_message_id,
+          requestedChanges.icon_source_attachment_id
+        );
+      } else if (hasContextImage) {
         const sourceMessageId = requestedChanges.icon_source_message_id;
         const sourceAttachmentId = requestedChanges.icon_source_attachment_id;
         if (typeof sourceMessageId !== 'string' || !/^\d{17,20}$/.test(sourceMessageId)
