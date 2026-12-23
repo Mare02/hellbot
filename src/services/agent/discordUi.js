@@ -18,7 +18,9 @@ function buttonRow(taskId, action) {
   );
 }
 
+const PLAN_MESSAGE = /^\*\*Plan\*\*(\n\S+ \d+\. .*)+$/;
 const planText = (steps) => `**Plan**\n${renderSteps(steps)}`;
+const isPlanMessage = (content) => PLAN_MESSAGE.test(content);
 
 const privatePayload = (content) => ({
   content,
@@ -78,6 +80,19 @@ function createProgressCard({ taskId, channel, user, interaction, messageIds, on
     messageIds.add(message.id);
   }
 
+  // Only the requester sees a direct message, so the plan is shown there without an extra click.
+  async function showInDirectMessage() {
+    const message = await channel.send({
+      content: plan,
+      components: [buttonRow(taskId, 'stop')],
+      allowedMentions: { parse: [] },
+    });
+    messageIds.add(message.id);
+    planView = {
+      update: () => message.edit({ content: plan, ...(closed ? { components: [] } : {}) }),
+    };
+  }
+
   async function showPrivately() {
     // The first follow-up to a deferred reply replaces it publicly, so the reply is filled in first.
     const reply = await interaction.editReply(WORKING_TEXT);
@@ -96,7 +111,9 @@ function createProgressCard({ taskId, channel, user, interaction, messageIds, on
       created = true;
       runningCards.set(taskId, handleClick);
       try {
-        await (interaction ? showPrivately() : showInChannel());
+        if (interaction) await showPrivately();
+        else if (channel.isDMBased()) await showInDirectMessage();
+        else await showInChannel();
       } catch (error) {
         console.error('Failed to send the agent progress message:', error);
       }
@@ -132,4 +149,4 @@ async function handleAgentButton(interaction) {
   return true;
 }
 
-module.exports = { createProgressCard, handleAgentButton };
+module.exports = { createProgressCard, handleAgentButton, isPlanMessage };

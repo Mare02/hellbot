@@ -10,19 +10,20 @@ const freewill = require('../commands/freewill');
 const { usePrompt } = require('../services/AIservice');
 const { chatReplyPrompt } = require('../utils/aiPrompts');
 const { getMessageImageUrl, hasOversizedImageAttachment, hasUnsupportedVisionAttachment, serializeMessageContent } = require('../services/chatContext');
+const { isOwnerDirectMessage, answerOwnerDirectMessage } = require('../services/ownerDirectMessages');
 const { sendDiscordContent } = require('../utils/discordMessages');
 const { isGuildEnabled } = require('../utils/guildAccess');
 const { recordGuildInteraction } = require('../services/guildActivity');
 
 const client = getInstance();
 
-async function replyWithRecentContext(message) {
+async function generateReply(message, { instructions, toolOptions } = {}) {
   const currentMessageContext = serializeMessageContent(message)
     || 'The user mentioned you or replied to you in the current Discord channel.';
   let imageUrl = getMessageImageUrl(message);
   const hasTooLargeImage = hasOversizedImageAttachment(message);
   const hasUnsupportedImage = hasUnsupportedVisionAttachment(message);
-  let systemPrompt = chatReplyPrompt();
+  let systemPrompt = [chatReplyPrompt(), instructions].filter(Boolean).join('\n\n');
 
   if (message.reference?.messageId && message.reference.type !== MessageReferenceType.Forward) {
     try {
@@ -57,10 +58,13 @@ async function replyWithRecentContext(message) {
     member: message.member,
     messageId: message.id,
     enableAgent: true,
+    ...toolOptions,
   });
-  const response = aiResponse || 'No response found from the AI.';
+  return aiResponse || 'No response found from the AI.';
+}
 
-  await sendDiscordContent(message, response);
+async function replyWithRecentContext(message) {
+  await sendDiscordContent(message, await generateReply(message));
 }
 
 async function isReplyToBot(message) {
@@ -89,6 +93,13 @@ module.exports = () => {
     const args = message.content.slice(config.commandsPrefix.length).split(/ +/);
     const commandName = args.shift();
     const isPrefixCommand = message.content.startsWith(config.commandsPrefix);
+
+    if (!isPrefixCommand && isOwnerDirectMessage(message)) {
+      await withLogContext({ component: 'ai', command: 'ownerDirectMessage' }, () =>
+        answerOwnerDirectMessage(message, (options) => generateReply(message, options))
+      );
+      return;
+    }
 
     let command = commands[commandName];
 

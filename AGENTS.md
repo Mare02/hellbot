@@ -21,6 +21,7 @@ Detailed docs live in `docs/`. Read the relevant one before changing that area:
 - `docs/config-inventory.md`: persisted configuration shape
 - `docs/ai-memory.md`: AI server memory tools and storage
 - `docs/ai-agent.md`: agent layer for multi-step server requests (plan, tool loading, task log)
+- `docs/owner-direct-messages.md`: how the owner chats with the bot and manages the server in DMs
 - `docs/logging.md`: application logs in SQLite
 
 Project skills for the dashboard UI and backend patterns are in `.agents/skills/`.
@@ -163,7 +164,8 @@ module.exports = {
 ### AI Tools and Memory
 - Add tools in `src/services/ai-tools/` and register them in `src/data/aiToolRegistry.js`; tool availability is configurable per profile (`ai.tools`)
 - Keep tool responses small to avoid large model inputs
-- Memory tools are not available to `freewill`, scheduled jobs or direct messages (see `docs/ai-memory.md`)
+- Memory tools are not available to `freewill`, scheduled jobs or direct messages, except the owner's (see `docs/ai-memory.md`)
+- Server tools take the server from the `guild` option, never from `channel.guild`, because direct messages have no server
 
 ### Image Generation
 - Use `AIservice.useImageGen()` for image creation (EdenAI)

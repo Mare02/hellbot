@@ -19,10 +19,8 @@ function assertAuthorizedServer(guild, user) {
   return guild;
 }
 
-function canUseServerTools(channel, user) {
-  return Boolean(
-    channel?.guild && isAuthorizedRequester(user) && channel.guild.id === getTargetGuildId()
-  );
+function canUseServerTools(guild, user) {
+  return Boolean(guild && isAuthorizedRequester(user) && guild.id === getTargetGuildId());
 }
 
-module.exports = { assertAuthorizedServer, canUseServerTools };
+module.exports = { getTargetGuildId, assertAuthorizedServer, canUseServerTools };

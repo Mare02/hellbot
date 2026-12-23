@@ -1,4 +1,4 @@
-const { Client, GatewayIntentBits } = require('discord.js');
+const { Client, GatewayIntentBits, Partials } = require('discord.js');
 require('dotenv').config();
 const config = require('./utils/config');
 
@@ -15,6 +15,8 @@ function getInstance() {
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.DirectMessages,
       ],
+      // Without this, Discord.js drops messages from DM channels it has not cached yet.
+      partials: [Partials.Channel],
     });
 
     loginPromise = instance.login(config.bot.token);

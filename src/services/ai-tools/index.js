@@ -2,7 +2,12 @@ const currentWeatherTool = require('./weather/getCurrentWeather');
 const forecastTool = require('./weather/getForecast');
 const chatContextTool = require('./getChatContext');
 const exchangeRatesTool = require('./exchangeRates/getExchangeRates');
-const { createMemoryToolSet, memoryContentPolicyPrompt, memoryToolsPrompt } = require('./memory');
+const {
+  createMemoryToolSet,
+  directMessageMemoryPrompt,
+  memoryContentPolicyPrompt,
+  memoryToolsPrompt,
+} = require('./memory');
 const { createGuildToolSet } = require('./guild');
 const { permissionToolNames, permissionNamesPrompt } = require('./guild/permissionNames');
 const { initializeRuntimeConfig } = require('../config/runtime');
@@ -27,12 +32,14 @@ function filterEnabledTools(request) {
 }
 
 async function createToolSet(channel, options = {}) {
+  // Direct messages have no server of their own, so the caller can name one.
+  const context = { ...options, channel, guild: options.guild || channel.guild };
   const memoryToolSet = registry.some(
     (tool) => tool.group === 'Memory' && isToolEnabled(tool.name)
   )
-    ? await createMemoryToolSet({ ...options, channel })
+    ? await createMemoryToolSet(context)
     : { toolDefinitions: [], toolHandlers: {} };
-  const guildToolSet = createGuildToolSet({ ...options, channel });
+  const guildToolSet = createGuildToolSet(context);
   const memoryEnabled =
     memoryToolSet.toolDefinitions.some((tool) => tool.function.name === 'search_memory') &&
     isToolEnabled('search_memory') &&
@@ -49,7 +56,9 @@ async function createToolSet(channel, options = {}) {
   const toolHandlers = {
     [currentWeatherTool.definition.function.name]: currentWeatherTool.handler,
     [forecastTool.definition.function.name]: forecastTool.handler,
-    [chatContextTool.definition.function.name]: chatContextTool.createHandler(channel),
+    [chatContextTool.definition.function.name]: chatContextTool.createHandler(channel, {
+      before: options.chatContextBefore,
+    }),
     [exchangeRatesTool.definition.function.name]: exchangeRatesTool.handler,
     ...guildToolSet.toolHandlers,
     ...memoryToolSet.toolHandlers,
@@ -71,6 +80,7 @@ async function createToolSet(channel, options = {}) {
     memoryPrompt: [
       memoryEnabled && memoryToolsPrompt,
       memoryWritesEnabled && memoryContentPolicyPrompt,
+      memoryEnabled && !channel.guild && directMessageMemoryPrompt,
     ]
       .filter(Boolean)
       .join('\n\n'),

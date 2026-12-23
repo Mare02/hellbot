@@ -197,12 +197,11 @@ function serializeChannelSummary(channel) {
   };
 }
 
-function createServerChannelToolSet({ channel, user } = {}) {
-  if (!canUseServerTools(channel, user)) {
+function createServerChannelToolSet({ guild, user, confirmDeletion } = {}) {
+  if (!canUseServerTools(guild, user)) {
     return { toolDefinitions: [], toolHandlers: {} };
   }
 
-  const guild = channel.guild;
   const ensureAccess = () => assertAuthorizedServer(guild, user);
 
   const toolHandlers = {
@@ -299,6 +298,7 @@ function createServerChannelToolSet({ channel, user } = {}) {
       if (!botMember.permissions.has(PermissionFlagsBits.ManageChannels)) {
         throw new Error('The bot needs Manage Channels permission to delete a channel.');
       }
+      confirmDeletion?.({ id: target.id, label: `Channel ${target.name} (<#${target.id}>)` });
 
       const deletedChannel = await target.delete(
         `Requested by Hellbot owner ${user.id} through AI server tools`

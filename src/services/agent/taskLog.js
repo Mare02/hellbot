@@ -1,7 +1,7 @@
 const { initializeRuntimeConfig } = require('../config/runtime');
 
 // Records one agent run for the dashboard. Storage failures never interrupt the task.
-function createTaskLog({ id, channel, user, request }) {
+function createTaskLog({ id, channel, guild, user, request }) {
   const startedAt = Date.now();
   let started = false;
 
@@ -12,7 +12,7 @@ function createTaskLog({ id, channel, user, request }) {
         agentTasks.start({
           id,
           profile,
-          guildId: channel.guild?.id,
+          guildId: guild?.id,
           channelId: channel.id,
           channelName: channel.name,
           userId: user.id,

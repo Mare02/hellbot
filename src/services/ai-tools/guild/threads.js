@@ -94,10 +94,9 @@ function serializeThread(thread) {
   };
 }
 
-function createServerThreadToolSet({ channel, user } = {}) {
-  if (!canUseServerTools(channel, user)) return { toolDefinitions: [], toolHandlers: {} };
+function createServerThreadToolSet({ guild, user } = {}) {
+  if (!canUseServerTools(guild, user)) return { toolDefinitions: [], toolHandlers: {} };
 
-  const guild = channel.guild;
   const toolHandlers = {
     create_server_thread: async ({ channel_id: channelId, name, message_id: messageId, type = 'public', content, tag_ids: tagIds, invitable, auto_archive_minutes: autoArchiveMinutes, slowmode_seconds: slowmodeSeconds } = {}) => {
       assertAuthorizedServer(guild, user);
