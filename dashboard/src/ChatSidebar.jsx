@@ -4,7 +4,6 @@ import {
   Alert,
   Anchor,
   AppShell,
-  Button,
   Group,
   Loader,
   ScrollArea,
@@ -15,11 +14,13 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import {
+  IconArrowUp,
   IconBan,
   IconCheck,
   IconChevronDown,
   IconCircle,
   IconPlayerSkipForward,
+  IconPlayerStopFilled,
   IconPlus,
   IconTrash,
   IconX,
@@ -195,21 +196,34 @@ function Composer({ inputRef, chatId, activeMessage, isStopping, onStopping, onS
         aria-label="Message Hellbot"
         placeholder="Message Hellbot"
         autosize
-        minRows={2}
+        minRows={1}
         maxRows={8}
         maxLength={MAX_MESSAGE_LENGTH}
         value={draft}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onKeyDown={handleKeyDown}
-        classNames={{ input: 'chat-input' }}
+        classNames={{ input: 'chat-input', section: 'chat-input-action' }}
+        rightSectionWidth={44}
+        rightSectionPointerEvents="all"
+        rightSection={
+          activeMessage ? (
+            <ActionIcon variant="default" size={30} aria-label="Stop" loading={isStopping} onClick={stop}>
+              <IconPlayerStopFilled size={14} />
+            </ActionIcon>
+          ) : (
+            <ActionIcon
+              variant="filled"
+              size={30}
+              aria-label="Send"
+              loading={sending}
+              disabled={!draft.trim()}
+              onClick={send}
+            >
+              <IconArrowUp size={18} />
+            </ActionIcon>
+          )
+        }
       />
-      <Group justify="flex-end">
-        {activeMessage ? (
-          <Button size="xs" variant="default" loading={isStopping} onClick={stop}>Stop</Button>
-        ) : (
-          <Button size="xs" loading={sending} disabled={!draft.trim()} onClick={send}>Send</Button>
-        )}
-      </Group>
     </Stack>
   );
 }

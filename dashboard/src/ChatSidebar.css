@@ -18,6 +18,17 @@
   cursor: pointer;
 }
 
+.chat-input {
+  padding-block: 11px;
+  line-height: 20px;
+}
+
+/* Keeps the button next to the last line while the field grows. */
+.chat-input-action {
+  align-items: flex-end;
+  padding-bottom: 7px;
+}
+
 /* Smaller text makes iOS zoom the page when the field is focused. */
 @media (pointer: coarse) {
   .chat-input {
