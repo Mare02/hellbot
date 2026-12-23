@@ -166,11 +166,6 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
   const settings = (
     <Fieldset disabled={busy} variant="unstyled">
       <Stack gap="lg" w="100%">
-        {error && (
-          <Alert color="red" title="Could not save settings">
-            {error}
-          </Alert>
-        )}
         {page === 'ai' && (
           <AiSettingsForm form={form} update={update} fieldError={fieldError} catalog={catalog} />
         )}
@@ -186,9 +181,15 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
     </Fieldset>
   );
 
+  const footerSpace = dirty ? (error ? 240 : 120) : 0;
   const saveFooter = dirty && (
     <div className="config-save-footer">
       <Paper className="config-save-footer-inner" p="md" withBorder shadow="md">
+        {error && (
+          <Alert color="red" mb="md" title="Could not save settings">
+            {error}
+          </Alert>
+        )}
         <Group justify="space-between" wrap="wrap" gap="md">
           <Stack gap={2}>
             <Text fw={600} size="sm">
@@ -229,7 +230,7 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
     return (
       <>
         <Tabs
-          pb={dirty ? 120 : 0}
+          pb={footerSpace}
           value={activeTab}
           onChange={(value) => {
             if (!value || value === activeTab) return;
@@ -267,7 +268,7 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
 
   return (
     <Tabs
-      pb={dirty ? 120 : 0}
+      pb={footerSpace}
       value={activeTab}
       onChange={(value) => {
         if (!value || value === activeTab) return;

@@ -9,7 +9,7 @@ module.exports = Object.freeze([
   {
     name: 'update_plan',
     description:
-      'Let the AI plan multi-step server management requests, show live progress with a Stop button, ask before deletions, and keep working until every step is finished or explained.',
+      'Let the AI plan multi-step server management requests, show the requester a private plan with a Stop button, and keep working until every step is finished or explained.',
     group: 'Agent',
   },
   {
