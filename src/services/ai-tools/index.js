@@ -40,7 +40,7 @@ async function createToolSet(channel, options = {}) {
   const toolDefinitions = [
     currentWeatherTool.definition,
     forecastTool.definition,
-    chatContextTool.createDefinition({ memoryEnabled }),
+    chatContextTool.definition,
     exchangeRatesTool.definition,
     ...guildToolSet.toolDefinitions,
     ...memoryToolSet.toolDefinitions,
@@ -65,19 +65,7 @@ async function createToolSet(channel, options = {}) {
   );
 
   return {
-    toolDefinitions: enabledDefinitions
-      .map((tool) => {
-        if (tool.function.name !== 'search_memory' || isToolEnabled('get_chat_context'))
-          return tool;
-        return {
-          ...tool,
-          function: {
-            ...tool.function,
-            description:
-              'Search readable server memories before answering genuine information requests. Use kind task and status open for open-task lists; omit kind/status to browse all categories. Do not call unavailable tools. Returned author, channel, and requester IDs identify the source and authenticated requester.',
-          },
-        };
-      }),
+    toolDefinitions: enabledDefinitions,
     toolHandlers,
     toolGroups: guildToolSet.toolGroups,
     memoryPrompt: [
