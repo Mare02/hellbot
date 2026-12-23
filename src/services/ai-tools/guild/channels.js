@@ -265,7 +265,8 @@ function createServerChannelToolSet({ channel, user } = {}) {
         throw new Error('Use an offset of 0 or greater and a limit from 1 to 100.');
       }
       const channels = await guild.channels.fetch();
-      const sortedChannels = [...channels.values()].sort((left, right) =>
+      // Discord.js returns null for channel types it does not support, such as directories.
+      const sortedChannels = [...channels.values()].filter(Boolean).sort((left, right) =>
         left.rawPosition - right.rawPosition || left.id.localeCompare(right.id)
       );
       return {
