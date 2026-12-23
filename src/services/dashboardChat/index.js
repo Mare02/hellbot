@@ -4,6 +4,7 @@ const { usePrompt } = require('../AIservice');
 const { initializeRuntimeConfig } = require('../config/runtime');
 const { withLogContext } = require('../logging');
 const { fetchManagedGuild } = require('../managedGuild');
+const { INTERRUPTED } = require('../agent');
 const { CHANNEL_NAME } = require('./constants');
 
 const HISTORY_LENGTH = 20;
@@ -119,7 +120,7 @@ function stopReply(id) {
 function interruptReply() {
   if (!active) return;
   chats().interrupt(active.id);
-  active.controller.abort();
+  active.controller.abort(INTERRUPTED);
 }
 
 module.exports = { startReply, stopReply, interruptReply };

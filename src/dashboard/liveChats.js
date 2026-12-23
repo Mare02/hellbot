@@ -33,10 +33,6 @@ function createLiveChats(database, profile) {
     }
   }
 
-  function interrupt(chatId, messageId) {
-    if (chats.interrupt(messageId)) publish(chatId, messageId);
-  }
-
   async function startRun(chatId, messageId) {
     const currentRun = openChatRun(profile, messageId, {
       onChange: () => publish(chatId, messageId),
@@ -86,7 +82,9 @@ function createLiveChats(database, profile) {
       if (!['unknown', 'offline'].includes(bot.status)) {
         throw chatError(503, 'Hellbot did not respond. Try again.');
       }
-      interrupt(chatId, messageId);
+      // The reply may have finished unseen after a dashboard restart, so its state is always sent.
+      chats.interrupt(messageId);
+      publish(chatId, messageId);
     },
 
     remove(chatId) {

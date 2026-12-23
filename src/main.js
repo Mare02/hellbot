@@ -41,8 +41,6 @@ async function start() {
     );
   }
   const { getInstance, getLoginPromise } = require('./client');
-  runtime.agentTasks.interruptRunning(profile);
-  runtime.chats.interruptAll(profile);
   client = getInstance();
   const listeners = require('./listeners');
   const { startJobs } = require('./kernel');
@@ -57,6 +55,9 @@ async function start() {
     startReply: (id, onChange) => dashboardChat.startReply(id, { client, onChange }),
     stopReply: dashboardChat.stopReply,
   });
+  // Only after the socket is ours, because another running bot may still be answering.
+  runtime.agentTasks.interruptRunning(profile);
+  runtime.chats.interruptAll(profile);
   process.once('SIGINT', () =>
     shutdown().catch(() => {
       process.exitCode = 1;

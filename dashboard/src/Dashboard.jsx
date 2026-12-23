@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect, useState } from 'react';
+import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Alert,
@@ -36,6 +36,7 @@ export default function Dashboard() {
   const [mobileOpened, setMobileOpened] = useState(false);
   const [chatOpened, setChatOpened] = useState(false);
   const [chatRequested, setChatRequested] = useState(false);
+  const chatButton = useRef(null);
   const [dirty, setDirty] = useState(false);
   const [pending, setPending] = useState(false);
   const [profileSyncing, setProfileSyncing] = useState(false);
@@ -87,10 +88,14 @@ export default function Dashboard() {
     setChatRequested(true);
     setChatOpened((value) => !value);
   }
+  function closeChat() {
+    setChatOpened(false);
+    chatButton.current?.focus({ preventScroll: true });
+  }
   function openAgentTasks() {
     if (page !== 'ai' && !leave()) return;
     routerNavigate(`/${pages.ai.slug}?tab=tasks`);
-    if (window.matchMedia('(max-width: 74.99em)').matches) setChatOpened(false);
+    if (window.matchMedia('(max-width: 74.99em)').matches) closeChat();
   }
   const current = pages[page];
   const selected = profiles.data?.profiles.find((item) => item.env === profile);
@@ -147,6 +152,7 @@ export default function Dashboard() {
                 </Text>
               </Stack>
               <Button
+                ref={chatButton}
                 variant="default"
                 size="xs"
                 flex="none"
@@ -234,7 +240,7 @@ export default function Dashboard() {
           <LazyContent>
             <ChatSidebar
               opened={chatOpened}
-              onClose={() => setChatOpened(false)}
+              onClose={closeChat}
               onOpenTasks={openAgentTasks}
             />
           </LazyContent>

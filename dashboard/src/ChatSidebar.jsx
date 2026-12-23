@@ -41,6 +41,7 @@ const STEP_ICONS = {
   blocked: <IconBan size={16} color="var(--mantine-color-red-6)" aria-label="Blocked" />,
 };
 
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 const isActive = (message) => ACTIVE_STATUSES.includes(message?.status);
 
 function Progress({ progress, onOpenTasks }) {
@@ -142,23 +143,26 @@ function ChatList({ onOpen, onDeleted }) {
   );
 }
 
-function Composer({ chatId, activeMessage, isStopping, onStopping, onSent }) {
+function Composer({ inputRef, chatId, activeMessage, isStopping, onStopping, onSend, onSent }) {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+
+  useEffect(() => setError(null), [chatId]);
 
   async function send() {
     const content = draft.trim();
     if (!content || sending || activeMessage) return;
     setSending(true);
+    onSend();
     setError(null);
     try {
       const result = await api(chatId ? `/chats/${chatId}/messages` : '/chats', {
         method: 'POST',
         body: { content },
       });
-      setDraft('');
-      onSent(result.chatId);
+      setDraft((current) => (current === draft ? '' : current));
+      onSent(chatId, result.chatId);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -178,8 +182,7 @@ function Composer({ chatId, activeMessage, isStopping, onStopping, onSent }) {
   }
 
   function handleKeyDown(event) {
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || isTouch) return;
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || isTouch()) return;
     event.preventDefault();
     send();
   }
@@ -188,6 +191,7 @@ function Composer({ chatId, activeMessage, isStopping, onStopping, onSent }) {
     <Stack gap="xs">
       {error && <Alert color="red" p="xs">{error}</Alert>}
       <Textarea
+        ref={inputRef}
         aria-label="Message Hellbot"
         placeholder="Message Hellbot"
         autosize
@@ -215,6 +219,8 @@ export default function ChatSidebar({ opened, onClose, onOpenTasks }) {
   const [isListOpened, setIsListOpened] = useState(false);
   const [stoppingId, setStoppingId] = useState(null);
   const viewport = useRef(null);
+  const input = useRef(null);
+  const closeButton = useRef(null);
   const isAtBottom = useRef(true);
   const handleDeleted = useCallback((id) => {
     setChatId((current) => (current === id ? null : current));
@@ -243,6 +249,12 @@ export default function ChatSidebar({ opened, onClose, onOpenTasks }) {
     }
   }, [chat, isListOpened]);
 
+  useEffect(() => {
+    // On touch devices focusing the field would open the keyboard.
+    const target = isTouch() ? closeButton : input;
+    if (opened) target.current?.focus({ preventScroll: true });
+  }, [opened]);
+
   function trackScroll() {
     const { scrollHeight, scrollTop, clientHeight } = viewport.current;
     isAtBottom.current = scrollHeight - scrollTop - clientHeight < BOTTOM_DISTANCE;
@@ -252,6 +264,11 @@ export default function ChatSidebar({ opened, onClose, onOpenTasks }) {
     isAtBottom.current = true;
     setChatId(id);
     setIsListOpened(false);
+  }
+
+  // The owner may have opened another chat while the message was being sent.
+  function followSentMessage(sentFrom, id) {
+    setChatId((current) => (current === sentFrom ? id : current));
   }
 
   return (
@@ -276,7 +293,7 @@ export default function ChatSidebar({ opened, onClose, onOpenTasks }) {
               <IconPlus size={18} />
             </ActionIcon>
           </Tooltip>
-          <ActionIcon variant="subtle" aria-label="Close chat" onClick={onClose}>
+          <ActionIcon ref={closeButton} variant="subtle" aria-label="Close chat" onClick={onClose}>
             <IconX size={18} />
           </ActionIcon>
         </Group>
@@ -292,7 +309,7 @@ export default function ChatSidebar({ opened, onClose, onOpenTasks }) {
         {isListOpened ? (
           <ChatList onOpen={openChat} onDeleted={handleDeleted} />
         ) : (
-          <Stack gap="md" role="log" aria-label="Chat messages">
+          <Stack gap="md" role="log" aria-label="Chat messages" className="chat-messages">
             {chatId && !chat && <ResourceState loading />}
             {!chatId && (
               <Text size="sm" c="dimmed">
@@ -321,11 +338,15 @@ export default function ChatSidebar({ opened, onClose, onOpenTasks }) {
           <Text size="xs" c="orange" mb="xs" role="status">Connection lost. Reconnecting…</Text>
         )}
         <Composer
+          inputRef={input}
           chatId={chatId}
           activeMessage={activeMessage}
           isStopping={isStopping}
           onStopping={setStoppingId}
-          onSent={openChat}
+          onSend={() => {
+            isAtBottom.current = true;
+          }}
+          onSent={followSentMessage}
         />
       </AppShell.Section>
     </>

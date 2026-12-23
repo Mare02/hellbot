@@ -9,6 +9,8 @@ const { createTaskLog } = require('./taskLog');
 const MAX_REMINDERS = 3;
 const RETRY_DELAYS_MS = [20000, 40000];
 const RETRYABLE_STATUSES = [429, 500, 502, 503, 504];
+// Abort reason for a bot shutdown, so that the log does not show it as Stop.
+const INTERRUPTED = 'interrupted';
 
 // Adds planning, on-demand tools, and progress to one AI tool loop.
 // Returns null when the requester has no server management tools or the layer is disabled.
@@ -42,7 +44,7 @@ function createAgentRun({
   const signal = callerSignal || stopController.signal;
   const stopped = new Promise((resolve) => {
     signal.addEventListener('abort', () => {
-      log.stop();
+      if (signal.reason !== INTERRUPTED) log.stop();
       resolve(null);
     }, { once: true });
   });
@@ -168,7 +170,7 @@ function createAgentRun({
 
     async finish({ reply, error } = {}) {
       let status = 'completed';
-      if (signal.aborted) status = 'stopped';
+      if (signal.aborted) status = signal.reason === INTERRUPTED ? 'interrupted' : 'stopped';
       else if (error && (!plan.active || plan.openSteps().length)) status = 'failed';
       else if (plan.openSteps().length || plan.hasBlocked()) status = 'incomplete';
       log.finish({ status, reply, error: error?.message });
@@ -177,4 +179,4 @@ function createAgentRun({
   };
 }
 
-module.exports = { createAgentRun };
+module.exports = { createAgentRun, INTERRUPTED };
