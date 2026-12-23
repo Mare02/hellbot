@@ -8,7 +8,7 @@ const { createGeminiCompletion, hasGeminiApiKeys } = require('./geminiCompletion
 const { createToolSet, isToolEnabled, filterEnabledTools } = require('./ai-tools');
 const { createAgentRun } = require('./agent');
 const { setTimeout: delay } = require('node:timers/promises');
-const { toolSupportPrompt } = require('../utils/aiPrompts');
+const { toolSupportPrompt, currentDatePrompt } = require('../utils/aiPrompts');
 const { randomUUID } = require('node:crypto');
 const { createTrackedFetch, withAiCallContext } = require('./aiUsage/tracking');
 
@@ -318,6 +318,8 @@ module.exports = {
             toolSet.permissionPrompt,
             'Only tools listed in the current request are available. If a description refers to an unavailable tool, do not call it; ask for essential missing context instead.',
             agent?.prompt,
+            // Kept last so the unchanged text before it can be cached by the provider.
+            currentDatePrompt(),
           ]
             .filter(Boolean)
             .join('\n\n')

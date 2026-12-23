@@ -1,5 +1,16 @@
 const config = require('./config');
 
+const currentDateFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Belgrade',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZoneName: 'short',
+});
+
 const hellbotFactsPrompt = () => {
   return `<hellbot-facts>
 Hellbot is a Discord bot built with Node.js and Discord.js.
@@ -34,6 +45,10 @@ For delete_server_channel_message, use message_id to delete one specific message
 </tool-use-instructions>`;
 };
 
+const currentDatePrompt = () => {
+  return `Current date and time: ${currentDateFormat.format(new Date())}. Use it to judge whether dates, deadlines, and events are past or upcoming.`;
+};
+
 const agentToolLoadingPrompt = () => {
   return `<tool-loading-instructions>
 Server management tools are grouped and stay hidden until you call load_tools. Load every group the request needs in one call, then use the tools in your next turn. Check the groups in load_tools before saying that you cannot do something in this server.
@@ -63,6 +78,7 @@ module.exports = {
   characterPrompt,
   chatReplyPrompt,
   toolSupportPrompt,
+  currentDatePrompt,
   agentToolLoadingPrompt,
   agentPlanPrompt,
   futureNewsPrompt,
