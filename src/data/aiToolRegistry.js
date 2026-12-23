@@ -43,7 +43,7 @@ module.exports = Object.freeze([
   {
     name: 'save_memory',
     description:
-      "Use only when the user explicitly asks to remember, save, store, track, or add information to a list for future use, or uses clearly equivalent wording. A request for help, a tutorial, advice, planning, or a statement like \"I will do it later\" is not permission to save or create a task. Never infer save intent from the content alone. If the user did not explicitly ask to retain it, do not call this tool. If the requested content is incomplete or depends on a reference to earlier conversation, first call get_chat_context to resolve the intended content from recent messages. Prefer the user's relevant statement over Hellbot's reply; do not save Hellbot's reply unless clearly requested. If context remains ambiguous, ask a concise clarification and do not guess/save yet. If the explicit save request is clear, save directly. For an explicitly requested saved item, set kind to task for planned work/action items (status starts open); otherwise choose fact, preference, instruction, or note. Preserve the requested meaning in content.",
+      "Use only when the user explicitly asks to remember, save, store, track, or add information to a list for future use, or uses clearly equivalent wording. A request for help, a tutorial, advice, planning, or a statement like \"I will do it later\" is not permission to save or create a task. Never infer save intent from the content alone. If the user did not explicitly ask to retain it, do not call this tool. If the requested content is incomplete or depends on a reference to earlier conversation, first call get_chat_context to resolve the intended content from recent messages. Prefer the user's relevant statement over Hellbot's reply; do not save Hellbot's reply unless clearly requested. If context remains ambiguous, ask a concise clarification and do not guess/save yet. If the memory content policy does not allow the content, do not call this tool; refuse and give the reason. If the explicit save request is clear and allowed, save directly. For an explicitly requested saved item, set kind to task for planned work/action items (status starts open); otherwise choose fact, preference, instruction, or note. Preserve the requested meaning in content.",
     group: 'Memory',
   },
   {
@@ -55,7 +55,7 @@ module.exports = Object.freeze([
   {
     name: 'update_memory',
     description:
-      'Change an accessible saved memory only when the current user explicitly requests a correction, reclassification, or task-status change. Preserve kind/status unless the user asks to change them. Tasks may have status open, done, or cancelled.',
+      'Change an accessible saved memory only when the current user explicitly requests a correction, reclassification, or task-status change. New content must be allowed by the memory content policy. Preserve kind/status unless the user asks to change them. Tasks may have status open, done, or cancelled.',
     group: 'Memory',
   },
   {

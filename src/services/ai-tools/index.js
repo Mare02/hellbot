@@ -2,7 +2,7 @@ const currentWeatherTool = require('./weather/getCurrentWeather');
 const forecastTool = require('./weather/getForecast');
 const chatContextTool = require('./getChatContext');
 const exchangeRatesTool = require('./exchangeRates/getExchangeRates');
-const { createMemoryToolSet, memoryToolsPrompt } = require('./memory');
+const { createMemoryToolSet, memoryContentPolicyPrompt, memoryToolsPrompt } = require('./memory');
 const { createGuildToolSet } = require('./guild');
 const { permissionToolNames, permissionNamesPrompt } = require('./guild/permissionNames');
 const { initializeRuntimeConfig } = require('../config/runtime');
@@ -60,6 +60,10 @@ async function createToolSet(channel, options = {}) {
     permissionToolNames.includes(tool.function.name)
   );
 
+  const memoryWritesEnabled = enabledDefinitions.some((tool) =>
+    ['save_memory', 'update_memory'].includes(tool.function.name)
+  );
+
   return {
     toolDefinitions: enabledDefinitions
       .map((tool) => {
@@ -76,7 +80,12 @@ async function createToolSet(channel, options = {}) {
       }),
     toolHandlers,
     toolGroups: guildToolSet.toolGroups,
-    memoryPrompt: memoryEnabled ? memoryToolsPrompt : null,
+    memoryPrompt: [
+      memoryEnabled && memoryToolsPrompt,
+      memoryWritesEnabled && memoryContentPolicyPrompt,
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
     permissionPrompt: permissionNamesNeeded ? permissionNamesPrompt : null,
   };
 }
