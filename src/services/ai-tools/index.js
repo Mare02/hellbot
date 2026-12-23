@@ -75,6 +75,7 @@ async function createToolSet(channel, options = {}) {
         };
       }),
     toolHandlers,
+    toolGroups: guildToolSet.toolGroups,
     memoryPrompt: memoryEnabled ? memoryToolsPrompt : null,
     permissionPrompt: permissionNamesNeeded ? permissionNamesPrompt : null,
   };

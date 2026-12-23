@@ -47,7 +47,15 @@ function splitDiscordContent(content, limit = DISCORD_TEXT_LIMIT) {
 
 async function sendInitialMessage(target, content) {
   if (target?.deferred && typeof target.editReply === 'function') {
-    return target.editReply(content);
+    try {
+      return await target.editReply(content);
+    } catch (error) {
+      const tokenExpired = [10015, 50027].includes(error?.code);
+      if (!tokenExpired || typeof target.channel?.send !== 'function') throw error;
+
+      // Slash command replies expire after 15 minutes, which long AI tasks can exceed.
+      return target.channel.send(content);
+    }
   }
 
   if (typeof target?.reply === 'function') {

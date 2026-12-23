@@ -59,6 +59,7 @@ module.exports = {
         user: interaction.author || interaction.user,
         member: interaction.member,
         messageId: interaction.id,
+        enableAgent: true,
       });
       await reply(interaction, args, answer);
     }

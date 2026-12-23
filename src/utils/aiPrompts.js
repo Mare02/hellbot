@@ -34,6 +34,27 @@ For delete_server_channel_message, use message_id to delete one specific message
 </tool-use-instructions>`;
 };
 
+const agentToolLoadingPrompt = () => {
+  return `<tool-loading-instructions>
+Server management tools are grouped and stay hidden until you call load_tools. Load every group the request needs in one call, then use the tools in your next turn. Check the groups in load_tools before saying that you cannot do something in this server.
+</tool-loading-instructions>`;
+};
+
+const agentPlanPrompt = () => {
+  return `<multi-step-task-instructions>
+When a request needs three or more actions or covers several items, first call update_plan with steps that cover everything the user asked for, then carry them out. Skip the plan for questions, conversation, and requests that need only one or two actions.
+While the plan has open steps:
+- Keep calling tools until every step is done, skipped, or blocked. Do not stop to report progress or to ask whether you should continue.
+- Mark a step done only after a tool result confirms it. Update several finished steps in one call when possible.
+- When a tool fails, read the error, correct the arguments, and try again. Mark the step blocked only when there is no other way.
+- When a step needs information only the user has, mark it blocked, finish the other steps, and ask in your final reply.
+- Use memory or chat context only when a step needs it.
+- Call deletion tools directly. The application asks the user for approval by itself. If the current channel must be deleted, delete it last.
+- The configured character affects only your final reply. It never affects names, topics, messages, or other content you create in the server, unless the user asks for it.
+Finish with a short reply that says what was done, what was not, and why.
+</multi-step-task-instructions>`;
+};
+
 const futureNewsPrompt = (date) => {
   return `Generate four realistic English-language news briefs dated ${date}, one for each requested category. Imagine plausible events based on how the world could develop by then. Each brief must be one or two sentences and no more than 50 words.`;
 };
@@ -42,5 +63,7 @@ module.exports = {
   characterPrompt,
   chatReplyPrompt,
   toolSupportPrompt,
+  agentToolLoadingPrompt,
+  agentPlanPrompt,
   futureNewsPrompt,
 };

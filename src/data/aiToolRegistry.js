@@ -1,6 +1,18 @@
 // Explicit registry of dashboard-configurable AI tools. Register new tools here before exposing them.
 module.exports = Object.freeze([
   {
+    name: 'load_tools',
+    description:
+      'Let the AI load server management tools by group only when a request needs them. When disabled, all of them are sent with every request from an authorized user.',
+    group: 'Agent',
+  },
+  {
+    name: 'update_plan',
+    description:
+      'Let the AI plan multi-step server management requests, show live progress with a Stop button, ask before deletions, and keep working until every step is finished or explained.',
+    group: 'Agent',
+  },
+  {
     name: 'get_chat_context',
     description:
       'Fetch recent messages from the current Discord channel, including text, embeds, and metadata (ID, filename, MIME type, size, and URL) for every attachment. Image-only messages are included. When a request depends on an earlier image, use the attachment metadata to identify its message and attachment IDs, then call this tool again with those IDs to inspect that image visually.',

@@ -6,6 +6,7 @@ const Groq = require('groq-sdk');
 const { initializeRuntimeConfig } = require('./config/runtime');
 const { createGeminiCompletion, hasGeminiApiKeys } = require('./geminiCompletion');
 const { createToolSet, isToolEnabled, filterEnabledTools } = require('./ai-tools');
+const { createAgentRun } = require('./agent');
 const { setTimeout: delay } = require('node:timers/promises');
 const { toolSupportPrompt } = require('../utils/aiPrompts');
 const { randomUUID } = require('node:crypto');
@@ -162,13 +163,21 @@ async function executeToolCalls(
   toolTraceMessageIds,
   provider,
   toolOutcomes,
+  agent = null,
   toolIteration = 0
 ) {
+  if (agent?.stopped) return agent.stoppedReply();
   const message = data?.choices?.[0]?.message;
   if (!message) {
     throw new Error(messages.emptyState.noResponseAI);
   }
-  if (!message.tool_calls?.length) {
+  const { tool_calls: receivedToolCalls, ...textMessage } = message;
+  const toolCalls = receivedToolCalls || [];
+  const reminder =
+    !toolCalls.length && toolIteration + 1 < MAX_TOOL_ITERATIONS
+      ? agent?.reviewFinish(message.content)
+      : null;
+  if (!toolCalls.length && !reminder) {
     return message.content;
   }
   if (toolIteration >= MAX_TOOL_ITERATIONS) {
@@ -177,8 +186,9 @@ async function executeToolCalls(
 
   const toolMessages = [];
   const visionImages = [];
-  toolOutcomes.length = 0;
-  for (const toolCall of message.tool_calls) {
+  if (toolCalls.length) toolOutcomes.length = 0;
+  for (const toolCall of toolCalls) {
+    if (agent?.stopped) return agent.stoppedReply();
     const result = await executeToolCall(toolCall, toolHandlers, traceChannel, toolTraceMessageIds, toolOutcomes);
     toolMessages.push(result.toolMessage);
     visionImages.push(...result.visionImages);
@@ -206,7 +216,14 @@ async function executeToolCalls(
   const followUpRequest = {
     ...request,
     // Preserve the full message, including Gemini thought-signature metadata.
-    messages: [...request.messages, message, ...toolMessages, ...imageContextMessage],
+    messages: [
+      ...request.messages,
+      ...(toolCalls.length ? [message] : message.content ? [textMessage] : []),
+      ...toolMessages,
+      ...imageContextMessage,
+      ...(reminder ? [{ role: 'user', content: reminder }] : []),
+    ],
+    ...(agent ? { tools: agent.toolDefinitions() } : {}),
     ...(toolIteration + 1 >= MAX_TOOL_ITERATIONS ? { tool_choice: 'none' } : {}),
   };
   if (['groq', 'google'].includes(provider) && visionImages.length) {
@@ -215,7 +232,9 @@ async function executeToolCalls(
   if (provider === 'groq' && visionImages.length) {
     delete followUpRequest.reasoning_effort;
   }
-  const followUpData = await createCompletion(followUpRequest, provider);
+  if (agent?.stopped) return agent.stoppedReply();
+  const sendFollowUp = () => createCompletion(followUpRequest, provider);
+  const followUpData = await (agent ? agent.complete(sendFollowUp) : sendFollowUp());
   return executeToolCalls(
     followUpRequest,
     followUpData,
@@ -224,6 +243,7 @@ async function executeToolCalls(
     toolTraceMessageIds,
     provider,
     toolOutcomes,
+    agent,
     toolIteration + 1
   );
 }
@@ -267,6 +287,17 @@ module.exports = {
             toolTraceMessageIds,
           })
         : null;
+      const agent =
+        toolSet && toolOptions.enableAgent
+          ? createAgentRun({
+              channel: toolOptions.channel,
+              user: toolOptions.user,
+              toolSet,
+              messageIds: toolTraceMessageIds,
+              // Groq rejects a whole response that calls a tool missing from the request.
+              allowToolLoading: provider !== 'groq',
+            })
+          : null;
       const effectiveSystemPrompt = shouldEnableTools
         ? [
             systemPrompt,
@@ -274,6 +305,7 @@ module.exports = {
             toolSet.memoryPrompt,
             toolSet.permissionPrompt,
             'Only tools listed in the current request are available. If a description refers to an unavailable tool, do not call it; ask for essential missing context instead.',
+            agent?.prompt,
           ]
             .filter(Boolean)
             .join('\n\n')
@@ -296,7 +328,7 @@ module.exports = {
         request.response_format = responseFormat;
       }
       if (toolSet) {
-        request.tools = toolSet.toolDefinitions;
+        request.tools = agent ? agent.toolDefinitions() : toolSet.toolDefinitions;
         request.tool_choice = 'auto';
         request.parallel_tool_calls = false;
       }
@@ -308,19 +340,22 @@ module.exports = {
           ? await executeToolCalls(
               request,
               data,
-              toolSet.toolHandlers,
+              agent?.toolHandlers || toolSet.toolHandlers,
               toolOptions.channel,
               toolTraceMessageIds,
               provider,
-              toolOutcomes
+              toolOutcomes,
+              agent
             )
           : data?.choices?.[0]?.message?.content;
         if (typeof answer !== 'string' || !answer.trim()) {
           throw new Error(messages.emptyState.noResponseAI);
         }
+        await agent?.finish();
         return answer;
       } catch (error) {
-        const fallback = toolFallbackResponse(toolOutcomes, error);
+        await agent?.finish({ failed: true });
+        const fallback = agent?.lastAnswer || toolFallbackResponse(toolOutcomes, error);
         if (!fallback) throw error;
         console.error('AI response failed after tool calls:', error);
         return fallback;

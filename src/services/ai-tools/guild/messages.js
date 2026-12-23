@@ -345,7 +345,7 @@ function createServerMessageToolSet({ channel, user, toolTraceMessageIds = new S
       return { success: true, unpinned: true, messageId, channelId: targetChannel.id };
     },
 
-    delete_server_channel_message: async ({ channel_id: channelId, message_id: messageId, count } = {}) => {
+    delete_server_channel_message: async ({ channel_id: channelId, message_id: messageId, count } = {}, { beforeMessageId } = {}) => {
       ensureAccess();
       if ((messageId === undefined) === (count === undefined)) {
         throw new Error('Provide either message_id for one message or count for the most recent messages, but not both.');
@@ -367,7 +367,7 @@ function createServerMessageToolSet({ channel, user, toolTraceMessageIds = new S
         }
 
         const messagesToDelete = [];
-        let before;
+        let before = beforeMessageId;
         let scannedCount = 0;
         const scanLimit = 1000;
 
