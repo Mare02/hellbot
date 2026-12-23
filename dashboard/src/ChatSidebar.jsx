@@ -93,9 +93,9 @@ function Reply({ bot, message, isStopping, onOpenTasks }) {
   const { status, content, error, progress } = message;
   return (
     <Group gap="xs" wrap="nowrap" align="start">
-      <BotAvatar bot={bot} size={40} />
+      <BotAvatar bot={bot} size={32} />
       {/* Matches the first line of text to the middle of the picture. */}
-      <Stack gap="xs" flex={1} miw={0} pt={9}>
+      <Stack gap="xs" flex={1} miw={0} pt={6}>
         {progress && <Progress progress={progress} onOpenTasks={onOpenTasks} />}
         {isActive(message) && (
           <Group gap="xs">
