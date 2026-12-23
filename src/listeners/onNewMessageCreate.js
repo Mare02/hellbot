@@ -56,6 +56,7 @@ async function replyWithRecentContext(message) {
     user: message.author,
     member: message.member,
     messageId: message.id,
+    enableAgent: true,
   });
   const response = aiResponse || 'No response found from the AI.';
 

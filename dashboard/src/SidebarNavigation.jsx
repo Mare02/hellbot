@@ -34,9 +34,9 @@ export const pages = {
     icon: IconLayoutDashboard,
   },
   ai: {
-    slug: 'ai-settings',
-    title: 'AI settings',
-    description: 'Providers, models and the tools available to your bot.',
+    slug: 'ai',
+    title: 'AI',
+    description: 'Manage and monitor the AI side of your bot.',
     icon: IconBrain,
   },
   settings: {

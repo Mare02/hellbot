@@ -2,7 +2,7 @@ const currentWeatherTool = require('./weather/getCurrentWeather');
 const forecastTool = require('./weather/getForecast');
 const chatContextTool = require('./getChatContext');
 const exchangeRatesTool = require('./exchangeRates/getExchangeRates');
-const { createMemoryToolSet, memoryToolsPrompt } = require('./memory');
+const { createMemoryToolSet, memoryContentPolicyPrompt, memoryToolsPrompt } = require('./memory');
 const { createGuildToolSet } = require('./guild');
 const { permissionToolNames, permissionNamesPrompt } = require('./guild/permissionNames');
 const { initializeRuntimeConfig } = require('../config/runtime');
@@ -28,7 +28,7 @@ function filterEnabledTools(request) {
 
 async function createToolSet(channel, options = {}) {
   const memoryToolSet = registry.some(
-    (tool) => tool.group === 'Server memory' && isToolEnabled(tool.name)
+    (tool) => tool.group === 'Memory' && isToolEnabled(tool.name)
   )
     ? await createMemoryToolSet({ ...options, channel })
     : { toolDefinitions: [], toolHandlers: {} };
@@ -40,7 +40,7 @@ async function createToolSet(channel, options = {}) {
   const toolDefinitions = [
     currentWeatherTool.definition,
     forecastTool.definition,
-    chatContextTool.createDefinition({ memoryEnabled }),
+    chatContextTool.definition,
     exchangeRatesTool.definition,
     ...guildToolSet.toolDefinitions,
     ...memoryToolSet.toolDefinitions,
@@ -60,22 +60,20 @@ async function createToolSet(channel, options = {}) {
     permissionToolNames.includes(tool.function.name)
   );
 
+  const memoryWritesEnabled = enabledDefinitions.some((tool) =>
+    ['save_memory', 'update_memory'].includes(tool.function.name)
+  );
+
   return {
-    toolDefinitions: enabledDefinitions
-      .map((tool) => {
-        if (tool.function.name !== 'search_memory' || isToolEnabled('get_chat_context'))
-          return tool;
-        return {
-          ...tool,
-          function: {
-            ...tool.function,
-            description:
-              'Search readable server memories before answering genuine information requests. Use kind task and status open for open-task lists; omit kind/status to browse all categories. Do not call unavailable tools. Returned author, channel, and requester IDs identify the source and authenticated requester.',
-          },
-        };
-      }),
+    toolDefinitions: enabledDefinitions,
     toolHandlers,
-    memoryPrompt: memoryEnabled ? memoryToolsPrompt : null,
+    toolGroups: guildToolSet.toolGroups,
+    memoryPrompt: [
+      memoryEnabled && memoryToolsPrompt,
+      memoryWritesEnabled && memoryContentPolicyPrompt,
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
     permissionPrompt: permissionNamesNeeded ? permissionNamesPrompt : null,
   };
 }

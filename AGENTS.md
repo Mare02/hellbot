@@ -20,6 +20,7 @@ Detailed docs live in `docs/`. Read the relevant one before changing that area:
 - `docs/database.md`: SQLite location, migrations, backups
 - `docs/config-inventory.md`: persisted configuration shape
 - `docs/ai-memory.md`: AI server memory tools and storage
+- `docs/ai-agent.md`: agent layer for multi-step server requests (plan, tool loading, task log)
 - `docs/logging.md`: application logs in SQLite
 
 Project skills for the dashboard UI and backend patterns are in `.agents/skills/`.

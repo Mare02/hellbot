@@ -4,7 +4,7 @@ const definition = {
   type: 'function',
   function: {
     name: 'get_chat_context',
-    description: 'Fetch recent messages from the current Discord channel, including text, embeds, and metadata (ID, filename, MIME type, size, and URL) for every attachment. Image-only messages are included. When a request depends on an earlier image, use the attachment metadata to identify its message and attachment IDs, then call this tool again with those IDs to inspect that image visually.',
+    description: 'Fetch recent messages from the current channel, with text, embeds, and attachments. To look at an earlier image, call this again with its messageId and attachment ID.',
     parameters: {
       type: 'object',
       properties: {
@@ -33,17 +33,6 @@ const definition = {
   },
 };
 
-function createDefinition({ memoryEnabled = false } = {}) {
-  if (!memoryEnabled) return definition;
-  return {
-    ...definition,
-    function: {
-      ...definition.function,
-      description: 'Fetch recent messages from the current Discord channel, including text, embeds, and metadata (ID, filename, MIME type, size, and URL) for every attachment. Image-only messages are included. For every genuine information-seeking question or request, call this as the second tool after search_memory returns, even if search_memory found relevant notes or found none. For an explicit save request with an unclear reference like "that", "it", or "this", call this to resolve what the user intends to save; prefer the user\'s relevant statement over Hellbot\'s reply. When a request depends on an earlier image, use the returned messageId and attachment ID to call this again and inspect the image visually. Do not call for greetings, banter, reactions, statements, or obvious rhetorical questions.',
-    },
-  };
-}
-
 function createHandler(channel) {
   return async ({ limit, message_id: messageId, attachment_id: attachmentId } = {}) => {
     const parsedLimit = typeof limit === 'string' ? Number.parseInt(limit, 10) : limit;
@@ -58,6 +47,5 @@ function createHandler(channel) {
 
 module.exports = {
   definition,
-  createDefinition,
   createHandler,
 };

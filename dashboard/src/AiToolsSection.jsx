@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Accordion, Badge, Group, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
-import { Section } from './components';
+import { ExpandableText, Section } from './components';
 
 function ToolToggle({ tool, update }) {
   return (
@@ -15,9 +15,7 @@ function ToolToggle({ tool, update }) {
           </Text>
         }
       />
-      <Text size="sm" c="dimmed">
-        {tool.description}
-      </Text>
+      <ExpandableText c="dimmed">{tool.description}</ExpandableText>
     </Stack>
   );
 }

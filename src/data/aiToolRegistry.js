@@ -1,9 +1,21 @@
 // Explicit registry of dashboard-configurable AI tools. Register new tools here before exposing them.
 module.exports = Object.freeze([
   {
+    name: 'load_tools',
+    description:
+      'Let the AI load server management tools by group only when a request needs them. When disabled, all of them are sent with every request from an authorized user.',
+    group: 'Agent',
+  },
+  {
+    name: 'update_plan',
+    description:
+      'Let the AI plan multi-step server management requests, show the requester a private plan with a Stop button, and keep working until every step is finished or explained.',
+    group: 'Agent',
+  },
+  {
     name: 'get_chat_context',
     description:
-      'Fetch recent messages from the current Discord channel, including text, embeds, and metadata (ID, filename, MIME type, size, and URL) for every attachment. Image-only messages are included. When a request depends on an earlier image, use the attachment metadata to identify its message and attachment IDs, then call this tool again with those IDs to inspect that image visually.',
+      'Fetch recent messages from the current channel, with text, embeds, and attachments. To look at an earlier image, call this again with its messageId and attachment ID.',
     group: 'Chat',
   },
   {
@@ -25,25 +37,25 @@ module.exports = Object.freeze([
   {
     name: 'forget_memory',
     description:
-      'Remove one or more accessible memories only when the current user explicitly asks you to forget them. Use exact IDs returned by search_memory and include only memories covered by that request. Provide either ids for a batch or id for one memory, never both. Missing IDs are ignored and the remaining existing memories are deleted. If any existing requested memory is inaccessible, nothing is deleted. Confirm only the IDs actually deleted in a successful result; count 0 means nothing was deleted.',
+      'Delete notes that the current user asked you to forget, using exact IDs from search_memory. Pass id for one or ids for several, never both. Report only the deleted IDs; count 0 means nothing was deleted.',
     group: 'Memory',
   },
   {
     name: 'save_memory',
     description:
-      "Use only when the user explicitly asks to remember, save, store, track, or add information to a list for future use, or uses clearly equivalent wording. A request for help, a tutorial, advice, planning, or a statement like \"I will do it later\" is not permission to save or create a task. Never infer save intent from the content alone. If the user did not explicitly ask to retain it, do not call this tool. If the requested content is incomplete or depends on a reference to earlier conversation, first call get_chat_context to resolve the intended content from recent messages. Prefer the user's relevant statement over Hellbot's reply; do not save Hellbot's reply unless clearly requested. If context remains ambiguous, ask a concise clarification and do not guess/save yet. If the explicit save request is clear, save directly. For an explicitly requested saved item, set kind to task for planned work/action items (status starts open); otherwise choose fact, preference, instruction, or note. Preserve the requested meaning in content.",
+      "Save a note that the current user explicitly asked you to remember, if the memory content policy allows it. Save the user's statement, not your own reply, unless asked. Use kind task for future work; otherwise fact, preference, instruction, or note.",
     group: 'Memory',
   },
   {
     name: 'search_memory',
     description:
-      'For every genuine information-seeking question or request, call this as the first and only tool in its call. After its result returns, always call get_chat_context as a separate second tool, even if no relevant saved notes were found. Applies to general information, advice, decisions, Hellbot, the user, server facts, history, tasks, preferences, and saved notes. Skip greetings, banter, reactions, statements, and obvious rhetorical questions. For open task lists, use kind task, status open, empty query, and limit 10. For specific task/history questions, use kind task and relevant terms without a status filter unless asked. For "what do you remember/save?", use an empty query and limit 10 with no kind/status filters. Matches words, not semantic meaning; try alternate keywords if nothing matches.',
+      'Search saved server notes. Matches words, not meaning, so try other keywords if nothing matches. Open tasks: kind task, status open, empty query, limit 10. A specific or finished task: kind task and keywords, no status. "What do you remember?": empty query, limit 10, no filters.',
     group: 'Memory',
   },
   {
     name: 'update_memory',
     description:
-      'Change an accessible saved memory only when the current user explicitly requests a correction, reclassification, or task-status change. Preserve kind/status unless the user asks to change them. Tasks may have status open, done, or cancelled.',
+      'Correct a note, change its kind, or set a task to open, done, or cancelled, only when the current user asks. New content must follow the memory content policy.',
     group: 'Memory',
   },
   {

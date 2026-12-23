@@ -43,6 +43,10 @@ export default function Dashboard() {
       routerNavigate('/bot-settings?tab=access', { replace: true });
       return;
     }
+    if (slug === 'ai-settings') {
+      routerNavigate(`/ai${location.search}`, { replace: true });
+      return;
+    }
     if (slug === 'features') {
       routerNavigate('/bot-settings?tab=features', { replace: true });
       return;
@@ -50,7 +54,7 @@ export default function Dashboard() {
     if (!Object.values(pages).some((item) => item.slug === slug)) {
       routerNavigate('/overview', { replace: true });
     }
-  }, [routerNavigate, slug]);
+  }, [location.search, routerNavigate, slug]);
   useEffect(() => {
     if (!dirty && !pending) return undefined;
     const handler = (event) => {
