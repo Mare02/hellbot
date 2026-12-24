@@ -47,15 +47,35 @@
   cursor: pointer;
 }
 
+.chat-start {
+  display: flex;
+  flex-direction: column;
+  /* Scrolls from the top instead of cutting it off when the window is low. */
+  justify-content: safe center;
+  overflow-y: auto;
+  padding-bottom: 10vh;
+}
+
+.chat-composer {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 1.25rem;
+  background: var(--mantine-color-default);
+}
+
+.chat-composer:focus-within {
+  border-color: var(--mantine-primary-color-filled);
+}
+
 .chat-input {
-  padding-block: 11px;
+  padding: 12px 16px 8px;
   line-height: 20px;
 }
 
-/* Keeps the button next to the last line while the field grows. */
-.chat-input-action {
-  align-items: flex-end;
-  padding-bottom: 7px;
+/* Keeps the color of the button while there is nothing to send. */
+.chat-send:disabled:not([data-loading]) {
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+  opacity: 0.45;
 }
 
 /* Smaller text makes iOS zoom the page when the field is focused. */

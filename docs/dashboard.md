@@ -132,7 +132,8 @@ with the values it already captured.
 ## Chat
 
 The bot's picture in the bottom right corner opens a resizable sidebar where the owner talks to Hellbot and manages the
-server.
+server. On a wide screen (75em and up) the sidebar is open when the dashboard loads. Every opening starts a new chat;
+earlier chats are listed under the title of the sidebar.
 
 Hellbot can also explain its own state, in this chat and in the owner's direct messages. These tools only read. They are never
 available in a server, where everyone in the channel would see the answer:

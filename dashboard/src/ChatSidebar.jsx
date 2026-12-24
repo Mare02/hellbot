@@ -4,6 +4,7 @@ import {
   Alert,
   Anchor,
   AppShell,
+  Button,
   CloseButton,
   FileButton,
   Group,
@@ -12,6 +13,7 @@ import {
   Stack,
   Text,
   Textarea,
+  Title,
   Tooltip,
   UnstyledButton,
 } from '@mantine/core';
@@ -243,38 +245,39 @@ function Composer({ inputRef, chatId, attachments, activeMessage, isStopping, on
   return (
     <Stack gap="xs">
       {(error || attachments.error) && <Alert color="red" p="xs">{error || attachments.error}</Alert>}
-      {images.length > 0 && (
-        <Group gap="xs">
-          {images.map(({ key, url }) => (
-            <div key={key} className="chat-attachment">
-              <img src={url} alt="Image to send" className="chat-thumbnail" />
-              <CloseButton
-                size="xs"
-                radius="xl"
-                className="chat-attachment-remove"
-                aria-label="Remove image"
-                onClick={() => attachments.remove([key])}
-              />
-            </div>
-          ))}
-        </Group>
-      )}
-      <Textarea
-        ref={inputRef}
-        aria-label="Message Hellbot"
-        placeholder="Message Hellbot"
-        autosize
-        minRows={1}
-        maxRows={8}
-        maxLength={MAX_MESSAGE_LENGTH}
-        value={draft}
-        onChange={(event) => setDraft(event.currentTarget.value)}
-        onKeyDown={handleKeyDown}
-        onPaste={handlePaste}
-        classNames={{ input: 'chat-input', section: 'chat-input-action' }}
-        leftSectionWidth={44}
-        leftSectionPointerEvents="all"
-        leftSection={
+      <div className="chat-composer">
+        {images.length > 0 && (
+          <Group gap="xs" px="sm" pt="sm">
+            {images.map(({ key, url }) => (
+              <div key={key} className="chat-attachment">
+                <img src={url} alt="Image to send" className="chat-thumbnail" />
+                <CloseButton
+                  size="xs"
+                  radius="xl"
+                  className="chat-attachment-remove"
+                  aria-label="Remove image"
+                  onClick={() => attachments.remove([key])}
+                />
+              </div>
+            ))}
+          </Group>
+        )}
+        <Textarea
+          ref={inputRef}
+          variant="unstyled"
+          aria-label="Message Hellbot"
+          placeholder="Message Hellbot"
+          autosize
+          minRows={2}
+          maxRows={8}
+          maxLength={MAX_MESSAGE_LENGTH}
+          value={draft}
+          onChange={(event) => setDraft(event.currentTarget.value)}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          classNames={{ input: 'chat-input' }}
+        />
+        <Group justify="space-between" wrap="nowrap" px="xs" pb="xs">
           <FileButton
             multiple
             accept="image/png,image/jpeg,image/gif,image/webp"
@@ -285,30 +288,28 @@ function Composer({ inputRef, chatId, attachments, activeMessage, isStopping, on
             resetRef={resetFiles}
           >
             {(props) => (
-              <ActionIcon
+              <Button
                 {...props}
-                variant="subtle"
-                color="gray"
-                size={30}
-                aria-label="Attach images"
+                variant="default"
+                size="xs"
+                radius="xl"
+                leftSection={<IconPhotoPlus size={16} />}
                 disabled={images.length >= MAX_IMAGES}
               >
-                <IconPhotoPlus size={18} />
-              </ActionIcon>
+                Add image
+              </Button>
             )}
           </FileButton>
-        }
-        rightSectionWidth={44}
-        rightSectionPointerEvents="all"
-        rightSection={
-          activeMessage ? (
-            <ActionIcon variant="default" size={30} aria-label="Stop" loading={isStopping} onClick={stop}>
+          {activeMessage ? (
+            <ActionIcon variant="default" size={32} radius="xl" aria-label="Stop" loading={isStopping} onClick={stop}>
               <IconPlayerStopFilled size={14} />
             </ActionIcon>
           ) : (
             <ActionIcon
               variant="filled"
-              size={30}
+              size={32}
+              radius="xl"
+              className="chat-send"
               aria-label="Send"
               loading={sending || isPreparing}
               disabled={!canSend}
@@ -316,16 +317,17 @@ function Composer({ inputRef, chatId, attachments, activeMessage, isStopping, on
             >
               <IconArrowUp size={18} />
             </ActionIcon>
-          )
-        }
-      />
+          )}
+        </Group>
+      </div>
     </Stack>
   );
 }
 
-export default function ChatSidebar({ bot, opened, onClose, onOpenLink }) {
+export default function ChatSidebar({ bot, opened, autoFocus, onClose, onOpenLink }) {
   const [chatId, setChatId] = useState(null);
   const [isListOpened, setIsListOpened] = useState(false);
+  const [wasOpened, setWasOpened] = useState(opened);
   const [stoppingId, setStoppingId] = useState(null);
   const viewport = useRef(null);
   const input = useRef(null);
@@ -340,18 +342,17 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenLink }) {
   const activeMessage = isActive(lastMessage) ? lastMessage : null;
   const isStopping = Boolean(activeMessage) && stoppingId === activeMessage.id;
   const attachments = useImageAttachments();
+  // A new chat starts with the composer in the middle.
+  const isStart = !chatId && !isListOpened;
 
-  useEffect(() => {
-    let isCurrent = true;
-    api('/chats')
-      .then(({ chats }) => {
-        if (isCurrent && chats.length) setChatId((current) => current || chats[0].id);
-      })
-      .catch(() => {});
-    return () => {
-      isCurrent = false;
-    };
-  }, []);
+  // Every opening starts a new chat. Changed while rendering, so the previous chat is never shown first.
+  if (opened !== wasOpened) {
+    setWasOpened(opened);
+    if (opened) {
+      setChatId(null);
+      setIsListOpened(false);
+    }
+  }
 
   useEffect(() => {
     if (isAtBottom.current && !isListOpened) {
@@ -362,8 +363,9 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenLink }) {
   useEffect(() => {
     // On touch devices focusing the field would open the keyboard.
     const target = isTouch() ? closeButton : input;
-    if (opened) target.current?.focus({ preventScroll: true });
-  }, [opened]);
+    // A chat that is open from the start leaves the focus on the page.
+    if (opened && autoFocus) target.current?.focus({ preventScroll: true });
+  }, [opened, autoFocus]);
 
   function trackScroll() {
     const { scrollHeight, scrollTop, clientHeight } = viewport.current;
@@ -409,7 +411,8 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenLink }) {
         </Group>
       </AppShell.Section>
       <AppShell.Section
-        grow
+        grow={!isStart}
+        display={isStart ? 'none' : undefined}
         component={ScrollArea}
         type="auto"
         px="sm"
@@ -422,11 +425,6 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenLink }) {
         ) : (
           <Stack gap="md" role="log" aria-label="Chat messages" className="chat-messages">
             {chatId && !chat && <ResourceState loading />}
-            {!chatId && (
-              <Text size="sm" c="dimmed">
-                Ask Hellbot anything, or tell it what to do in your server.
-              </Text>
-            )}
             {messages.map((message) =>
               message.role === 'owner' ? (
                 <Request key={message.id} message={message} />
@@ -443,7 +441,19 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenLink }) {
           </Stack>
         )}
       </AppShell.Section>
-      <AppShell.Section p="sm" display={isListOpened ? 'none' : undefined} {...attachments.dropTarget}>
+      <AppShell.Section
+        p="sm"
+        grow={isStart}
+        className={isStart ? 'chat-start' : undefined}
+        display={isListOpened ? 'none' : undefined}
+        {...attachments.dropTarget}
+      >
+        {isStart && (
+          <Stack align="center" gap="sm" mb="lg">
+            <BotAvatar bot={bot} size={80} />
+            <Title order={2} size="h4">Hellbot</Title>
+          </Stack>
+        )}
         {!connected && (
           <Text size="xs" c="orange" mb="xs" role="status">Connection lost. Reconnecting…</Text>
         )}

@@ -34,6 +34,8 @@ const DeploysPage = lazy(() => import('./pages/DeploysPage'));
 const ChatSidebar = lazy(() => import('./ChatSidebar'));
 
 const CHAT_WIDTH = { default: 360, min: 320, max: 640 };
+// From this width the chat sits beside the page. Below it, the chat covers the page.
+const WIDE_SCREEN = '(min-width: 75em)';
 
 export default function Dashboard() {
   const profiles = useResource('/profiles');
@@ -44,8 +46,10 @@ export default function Dashboard() {
   const page = Object.keys(pages).find((key) => pages[key].slug === slug) || 'overview';
   const [mobileOpened, setMobileOpened] = useState(false);
   const [appSettingsOpened, setAppSettingsOpened] = useState(false);
-  const [chatOpened, setChatOpened] = useState(false);
-  const [chatRequested, setChatRequested] = useState(false);
+  const [isOpenByDefault] = useState(() => window.matchMedia(WIDE_SCREEN).matches);
+  const [chatOpened, setChatOpened] = useState(isOpenByDefault);
+  const [chatRequested, setChatRequested] = useState(isOpenByDefault);
+  const [chatClicked, setChatClicked] = useState(false);
   const chatButton = useRef(null);
   const [chatWidth, setChatWidth] = useLocalStorage({
     key: 'hellbot-dashboard-chat-width',
@@ -111,6 +115,7 @@ export default function Dashboard() {
     setMobileOpened(false);
   }
   function openChat() {
+    setChatClicked(true);
     setChatRequested(true);
     setChatOpened(true);
   }
@@ -128,7 +133,7 @@ export default function Dashboard() {
     }
     if (target !== page && !leave()) return;
     routerNavigate(path);
-    if (window.matchMedia('(max-width: 74.99em)').matches) closeChat();
+    if (!window.matchMedia(WIDE_SCREEN).matches) closeChat();
   }
   const current = pages[page];
   const selected = profiles.data?.profiles.find((item) => item.env === profile);
@@ -270,6 +275,7 @@ export default function Dashboard() {
             <ChatSidebar
               bot={selected}
               opened={chatOpened}
+              autoFocus={chatClicked}
               onClose={closeChat}
               onOpenLink={openChatLink}
             />
