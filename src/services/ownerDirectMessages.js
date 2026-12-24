@@ -15,11 +15,7 @@ const TOOL_TRACE_PREFIX = '-# tool call:';
 let lastAnswer = Promise.resolve();
 
 function isOwnerDirectMessage(message) {
-  return (
-    config.features.ownerDirectMessages &&
-    message.channel.type === ChannelType.DM &&
-    message.author.id === config.owner.id
-  );
+  return message.channel.type === ChannelType.DM && message.author.id === config.owner.id;
 }
 
 // Newest first, without owner messages that are still waiting for their own answer.

@@ -123,7 +123,7 @@ tool per profile. Disabled tools are omitted from requests and rejected before
 dispatch, including calls returned by an in-flight conversation. Enabling a tool
 does not bypass its existing permission checks.
 
-Feature switches cover mention replies, owner direct messages, [problem alerts](logging.md#problem-alerts),
+Feature switches cover mention replies, [problem alerts](logging.md#problem-alerts),
 random replies, role requests, verification, ticket replies, daily quotes, future news and presence rotation. Timing and behavior
 settings include random reply probability, scheduled job cron strings and presence
 rotation interval. Job changes reschedule affected tasks. In-flight work may finish

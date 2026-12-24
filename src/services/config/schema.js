@@ -11,7 +11,6 @@ const aiToolsSchema = z.strictObject(
 );
 const featureDefaults = {
   mentionReplies: true,
-  ownerDirectMessages: true,
   problemAlerts: true,
   randomReplies: true,
   roleRequests: true,

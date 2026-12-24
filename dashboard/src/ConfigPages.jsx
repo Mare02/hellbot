@@ -44,7 +44,7 @@ function sectionHasChanges(section, changes) {
   }
   if (section === 'features') {
     const featureChanges = changes.features || {};
-    return ['mentionReplies', 'ownerDirectMessages', 'problemAlerts', 'randomReplies', 'roleRequests', 'verification', 'ticketReplies']
+    return ['mentionReplies', 'problemAlerts', 'randomReplies', 'roleRequests', 'verification', 'ticketReplies']
       .some((key) => key in featureChanges)
       || 'randomReplyProbability' in (changes.behavior || {});
   }

@@ -15,6 +15,7 @@ const MIGRATIONS = [
   { version: 11, file: '011DashboardChats.sql' },
   { version: 12, file: '012ChatImages.sql' },
   { version: 13, file: '013ChatTools.sql' },
+  { version: 14, file: '014RemoveOwnerDirectMessagesSwitch.sql' },
 ];
 
 function migrateDatabase(database) {

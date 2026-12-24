@@ -52,11 +52,18 @@ Disable `load_tools` and `update_plan` in the dashboard. With both disabled, req
 
 Saving any setting in the dashboard stores these tool names, `send_direct_message`, and the [read-only bot tools](dashboard.md#chat) in the profile, and the `problemAlerts` feature. Older code rejects names it does not know and refuses a newer database schema, so it will not start with this database.
 
-To go back only to the release before problem alerts, stop the bot and dashboard, back up the database, and run the following. The schema did not change, so chats and tasks are kept:
+To go back to the release before the owner direct messages switch was removed (schema 13), stop the bot and dashboard, back up the database, and run the following. The older code turns the switch on by itself:
+
+```sql
+PRAGMA user_version = 13;
+```
+
+To go back only to the release before problem alerts, stop the bot and dashboard, back up the database, and run the following. No tables differ, so chats and tasks are kept:
 
 ```sql
 UPDATE profile_configs
 SET config_json = json_remove(config_json, '$.features.problemAlerts');
+PRAGMA user_version = 13;
 ```
 
 To go back to the release before the dashboard chat (schema 10), stop the bot and dashboard, back up the database, and run the following. It deletes all dashboard chats:

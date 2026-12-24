@@ -93,11 +93,6 @@
     "label": "Mention replies",
     "description": "Reply when someone mentions the bot."
   },
-  "features.ownerDirectMessages": {
-    "tab": "features",
-    "label": "Owner direct messages",
-    "description": "Let the bot owner chat and manage the server in direct messages."
-  },
   "features.problemAlerts": {
     "tab": "features",
     "label": "Problem alerts",
