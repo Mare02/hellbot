@@ -1,6 +1,7 @@
 const { ChannelType, PermissionFlagsBits, SnowflakeUtil } = require('discord.js');
 const { assertAuthorizedServer, canUseServerTools } = require('./access');
 const config = require('../../../utils/config');
+const { getComponentText } = require('../../../utils/messageContent');
 
 const getMessagesDefinition = {
   type: 'function',
@@ -174,7 +175,7 @@ function serializeMessage(message) {
     authorId: message.author.id,
     authorName: message.author.username,
     authorIsBot: message.author.bot,
-    content: message.content,
+    content: [message.content, getComponentText(message.components)].filter(Boolean).join('\n'),
     createdAt: message.createdAt.toISOString(),
     editedAt: message.editedAt?.toISOString() || null,
   };

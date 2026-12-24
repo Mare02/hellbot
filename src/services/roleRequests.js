@@ -2,18 +2,27 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  ContainerBuilder,
   EmbedBuilder,
+  MessageFlags,
   ModalBuilder,
+  SeparatorBuilder,
+  TextDisplayBuilder,
   TextInputBuilder,
   TextInputStyle,
 } = require('discord.js');
 const config = require('../utils/config');
+const { getComponentText } = require('../utils/messageContent');
 
 const REQUEST_PREFIX = 'role_request';
 const PROCESSING_REQUESTS = new Set();
 const SUBMITTING_REQUESTS = new Set();
 const HEX_COLOR_PATTERN = /^#?([\da-f]{6})$/i;
 const INSTRUCTIONS_TITLE = 'Request a role';
+// The request is read back from these two lines of its message.
+const TITLE_LINE = /^### Role request: (.+)$/m;
+const REQUESTER_LINE = /^<@(\d{17,20})> · (#[\dA-F]{6})$/m;
+const PENDING_LINE = '⏳ Waiting for staff review';
 const getTargetServerId = () => config.isDevMode ? config.testingServerId : config.homeServerId;
 
 const fetchTextChannel = async (guild, channelId) => {
@@ -23,54 +32,35 @@ const fetchTextChannel = async (guild, channelId) => {
   return channel?.isTextBased() ? channel : null;
 };
 
-const getRequestFields = message => {
-  const lines = message.content?.split('\n') || [];
-  const title = lines.find(value => value === 'Role request' || value === '**Role request**');
-  const getField = name => {
-    const plainPrefix = `${name}: `;
-    const boldPrefix = `**${name}:** `;
-    const italicPrefix = `*${name}:* `;
-    const line = lines.find(value => value.startsWith(plainPrefix) ||
-      value.startsWith(boldPrefix) || value.startsWith(italicPrefix));
-    if (!line) return null;
-    const prefix = line.startsWith(boldPrefix)
-      ? boldPrefix
-      : line.startsWith(italicPrefix)
-        ? italicPrefix
-        : plainPrefix;
-    return line.slice(prefix.length);
-  };
-  const requesterText = getField('Requester');
-  const requesterId = requesterText?.match(/^<@(\d{17,20})>$/)?.[1] ||
-    getField('Requester ID') || requesterText?.match(/\((\d{17,20})\)$/)?.[1];
-  const roleName = getField('Role name');
-  const color = getField('Color');
+const textDisplay = content => new TextDisplayBuilder().setContent(content);
 
-  if ((title === 'Role request' || title === '**Role request**') &&
-    /^\d{17,20}$/.test(requesterId || '') && roleName &&
-    HEX_COLOR_PATTERN.test(color || '')) {
-    return { requesterId, roleName, color };
-  }
-
-  const embed = message.embeds[0];
-  if (!embed) return null;
-
-  const fields = Object.fromEntries(
-    embed.fields.map(field => [field.name, field.value])
-  );
-  const embedRequesterId = fields['Requester ID'] || fields.Requester?.match(/\((\d{17,20})\)$/)?.[1];
-  const embedRoleName = fields['Role name'];
-  const embedColor = fields.Color;
-  if (!/^\d{17,20}$/.test(embedRequesterId || '') ||
-    !embedRoleName || !HEX_COLOR_PATTERN.test(embedColor || '')) {
-    return null;
-  }
-
-  return { requesterId: embedRequesterId, roleName: embedRoleName, color: embedColor };
+const buildRequestComponents = ({ requesterId, roleName, color }, statusLine, disabled) => {
+  const button = (action, label, style) => new ButtonBuilder()
+    .setCustomId(`${REQUEST_PREFIX}:${action}`)
+    .setLabel(label)
+    .setStyle(style)
+    .setDisabled(disabled);
+  const container = new ContainerBuilder()
+    .setAccentColor(Number.parseInt(color.slice(1), 16))
+    .addTextDisplayComponents(textDisplay(`### Role request: ${roleName}\n<@${requesterId}> · ${color}`))
+    .addSeparatorComponents(new SeparatorBuilder())
+    .addTextDisplayComponents(textDisplay(statusLine))
+    .addActionRowComponents(new ActionRowBuilder().addComponents(
+      button('deny', 'Deny', ButtonStyle.Danger),
+      button('approve', 'Approve', ButtonStyle.Success)
+    ));
+  return [textDisplay(`<@&${config.staffMemberRoleId}>`), container];
 };
 
-const getRequestStatus = message => message.content?.match(/^Status: (.+)$/m)?.[1] ||
-  message.embeds?.[0]?.footer?.text?.match(/^Status: (.+)$/)?.[1] || null;
+const getRequestFields = message => {
+  const text = getComponentText(message.components);
+  const roleName = text.match(TITLE_LINE)?.[1];
+  const [, requesterId, color] = text.match(REQUESTER_LINE) || [];
+  return roleName && requesterId ? { requesterId, roleName, color } : null;
+};
+
+const getRequestStatus = message =>
+  getComponentText(message.components).match(/^Status: (.+)$/m)?.[1] || null;
 
 const isResolved = message => Boolean(getRequestStatus(message));
 
@@ -88,12 +78,6 @@ const hasPendingRequest = async (reviewChannel, requesterId, botId) => {
     for (const message of messages.values()) {
       if (message.author.id !== botId || isFinalizedRequest(message)) continue;
 
-      const requesterMention = `<@${requesterId}>`;
-      if (!message.content?.includes(requesterMention) &&
-        !message.embeds?.some(embed => embed.fields.some(field => field.value.includes(requesterId)))) {
-        continue;
-      }
-
       if (getRequestFields(message)?.requesterId === requesterId) return true;
     }
 
@@ -104,33 +88,16 @@ const hasPendingRequest = async (reviewChannel, requesterId, botId) => {
   }
 };
 
-const updateRequestStatus = async (message, status, allowedUserIds) => {
-  const originalContent = message.content.split('\nStatus: ')[0];
-  const content = `${originalContent ? `${originalContent}\n` : ''}Status: ${status}`;
-  const rows = message.components.map(row => ActionRowBuilder.from(row).setComponents(
-    row.components.map(component => ButtonBuilder.from(component).setDisabled(true))
-  ));
+const editRequest = (message, statusLine, { disabled, mentionedUserIds = [] }) => message.edit({
+  flags: MessageFlags.IsComponentsV2,
+  components: buildRequestComponents(getRequestFields(message), statusLine, disabled),
+  allowedMentions: { users: mentionedUserIds, parse: [] },
+});
 
-  await message.edit({
-    content,
-    components: rows,
-    allowedMentions: { users: allowedUserIds, parse: [] },
-  });
-};
+const updateRequestStatus = (message, status, mentionedUserIds) =>
+  editRequest(message, `Status: ${status}`, { disabled: true, mentionedUserIds });
 
-const restoreRequestForRetry = async message => {
-  const embed = message.embeds[0]?.toJSON();
-  if (embed) delete embed.footer;
-  const rows = message.components.map(row => ActionRowBuilder.from(row).setComponents(
-    row.components.map(component => ButtonBuilder.from(component).setDisabled(false))
-  ));
-
-  await message.edit({
-    content: message.content.split('\nStatus: ')[0],
-    ...(embed ? { embeds: [embed] } : {}),
-    components: rows,
-  });
-};
+const restoreRequestForRetry = message => editRequest(message, PENDING_LINE, { disabled: false });
 
 const sendOutcome = async (guild, request, content, shouldMention = false) => {
   const requestChannel = await fetchTextChannel(guild, config.roleRequests.requestChannelId);
@@ -253,27 +220,13 @@ const requestRole = async (context, args = []) => {
       return;
     }
 
-    const content = [
-      `<@&${config.staffMemberRoleId}>`,
-      '**Role request**',
-      `*Requester:* <@${requester.id}>`,
-      `*Role name:* ${roleName}`,
-      `*Color:* ${color}`,
-    ].join('\n');
-    const buttons = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId(`${REQUEST_PREFIX}:deny`)
-        .setLabel('Deny')
-        .setStyle(ButtonStyle.Danger),
-      new ButtonBuilder()
-        .setCustomId(`${REQUEST_PREFIX}:approve`)
-        .setLabel('Approve')
-        .setStyle(ButtonStyle.Success)
-    );
-
     await reviewChannel.send({
-      content,
-      components: [buttons],
+      flags: MessageFlags.IsComponentsV2,
+      components: buildRequestComponents(
+        { requesterId: requester.id, roleName, color },
+        PENDING_LINE,
+        false
+      ),
       allowedMentions: { roles: [config.staffMemberRoleId], parse: [] },
     });
     requestPosted = true;

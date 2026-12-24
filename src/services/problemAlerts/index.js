@@ -1,6 +1,15 @@
+const {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ContainerBuilder,
+  MessageFlags,
+  SeparatorBuilder,
+  TextDisplayBuilder,
+} = require('discord.js');
 const dashboardPages = require('../../data/dashboardPages.json');
 const config = require('../../utils/config');
-const { discordLink } = require('../../utils/dashboardLinks');
+const { dashboardUrl } = require('../../utils/dashboardLinks');
 const { withLogContext } = require('../logging');
 const { findProblems } = require('./problems');
 
@@ -8,15 +17,42 @@ const CHECK_INTERVAL_MS = 60 * 1000;
 const RETRY_INTERVAL_MS = 5 * 60 * 1000;
 const REPEAT_AFTER_MS = 6 * 60 * 60 * 1000;
 const LOG_COMPONENT = 'alerts';
+const ALERT_COLOR = 0xef9f27;
 
 function describePage({ page, tab }) {
   const { slug, title, tabs } = dashboardPages[page];
-  if (!tab) return discordLink(title, `/${slug}`);
-  return discordLink(tabs[tab], `/${slug}?tab=${tab}`, `${title} → ${tabs[tab]}`);
+  if (!tab) return { label: title, name: title, url: dashboardUrl(`/${slug}`) };
+  return {
+    label: tabs[tab],
+    name: `${title} → ${tabs[tab]}`,
+    url: dashboardUrl(`/${slug}?tab=${tab}`),
+  };
 }
 
-function formatAlert({ title, details, pages }) {
-  return `⚠️ **${title}**\n${details}\nDashboard: ${pages.map(describePage).join(' · ')}`;
+const text = (content) => new TextDisplayBuilder().setContent(content);
+
+const linkButton = ({ label, url }) =>
+  new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(label).setURL(url);
+
+// Without a dashboard address there is nothing to link to, so the pages are only named.
+function buildAlert({ title, details, pages }) {
+  const links = pages.map(describePage);
+  const container = new ContainerBuilder()
+    .setAccentColor(ALERT_COLOR)
+    .addTextDisplayComponents(text(`### ⚠️ ${title}\n${details}`))
+    .addSeparatorComponents(new SeparatorBuilder());
+  if (links.every(({ url }) => url)) {
+    container.addActionRowComponents(new ActionRowBuilder().addComponents(links.map(linkButton)));
+  } else {
+    container.addTextDisplayComponents(
+      text(`Dashboard: ${links.map(({ name }) => name).join(' · ')}`)
+    );
+  }
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [container],
+    allowedMentions: { parse: [] },
+  };
 }
 
 // Sent alerts are read from the logs, so a restart does not repeat them.
@@ -33,10 +69,7 @@ function findSentIds(runtime) {
 async function sendNewAlerts(client, runtime) {
   const sentIds = findSentIds(runtime);
   for (const problem of findProblems(runtime, sentIds).filter(({ id }) => !sentIds.has(id))) {
-    await client.users.send(config.owner.id, {
-      content: formatAlert(problem),
-      allowedMentions: { parse: [] },
-    });
+    await client.users.send(config.owner.id, buildAlert(problem));
     withLogContext({ component: LOG_COMPONENT, problem: problem.id }, () =>
       console.info(`Problem alert sent to the owner: ${problem.title}`)
     );

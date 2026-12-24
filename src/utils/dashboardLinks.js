@@ -24,4 +24,4 @@ function discordLink(label, path, fallback = label) {
 const toDiscordLinks = (text) =>
   text.replace(LINK, (source, label, path) => discordLink(label, path));
 
-module.exports = { discordLink, toDiscordLinks };
+module.exports = { dashboardUrl, discordLink, toDiscordLinks };
