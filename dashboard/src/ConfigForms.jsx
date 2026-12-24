@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { Section } from './components';
 import AiToolsSection from './AiToolsSection';
 import GuildsSection from './pages/GuildsSection';
+import IdListInput from './IdListInput';
 
 const featureLabels = {
   mentionReplies: ['Mention replies', 'Reply when someone mentions the bot.'],
@@ -249,25 +250,6 @@ const discordIdSections = [
 
 const jobFeatures = ['dailyQuotes', 'futureNews', 'presenceRotation'];
 
-const parseIds = (text) => [...new Set(text.split(/[\s,]+/).filter(Boolean))];
-
-function IdListInput({ ids, onChange, ...props }) {
-  const [text, setText] = useState(() => ids.join('\n'));
-  // Keep what was typed, including trailing separators, unless the IDs changed elsewhere (e.g. Discard).
-  const value = parseIds(text).join() === ids.join() ? text : ids.join('\n');
-
-  return (
-    <Textarea
-      {...props}
-      value={value}
-      onChange={(event) => {
-        setText(event.currentTarget.value);
-        onChange(parseIds(event.currentTarget.value));
-      }}
-    />
-  );
-}
-
 function GuildsAccessSection({ form, update, fieldError }) {
   const disabledGuildIds = form.disabledGuildIds || [];
 
@@ -278,12 +260,10 @@ function GuildsAccessSection({ form, update, fieldError }) {
     >
       <IdListInput
         label="Guild management access"
-        description="Discord user IDs allowed to use Hellbot's guild management tools in this profile. The bot owner always keeps access. Enter one ID per line."
+        description="Discord user IDs allowed to use Hellbot's guild management tools in this profile. The bot owner always keeps access."
         ids={form.guildToolUserIds || []}
         onChange={(userIds) => update('guildToolUserIds', userIds)}
-        autosize
-        minRows={2}
-        maxRows={8}
+        rowError={(index) => fieldError(`guildToolUserIds.${index}`)}
         error={fieldError('guildToolUserIds')}
       />
       {fieldError('disabledGuildIds') && (
