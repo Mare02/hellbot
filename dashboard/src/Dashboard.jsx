@@ -16,6 +16,8 @@ import {
 } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
 import { api } from './api';
+import dashboardPages from '../../src/data/dashboardPages.json';
+import AppSettingsModal from './AppSettingsModal';
 import ChatBubble from './ChatBubble';
 import LazyContent from './LazyContent';
 import { findPage } from './settingLinks';
@@ -41,6 +43,7 @@ export default function Dashboard() {
   const routerNavigate = useNavigate();
   const page = Object.keys(pages).find((key) => pages[key].slug === slug) || 'overview';
   const [mobileOpened, setMobileOpened] = useState(false);
+  const [appSettingsOpened, setAppSettingsOpened] = useState(false);
   const [chatOpened, setChatOpened] = useState(false);
   const [chatRequested, setChatRequested] = useState(false);
   const chatButton = useRef(null);
@@ -78,6 +81,7 @@ export default function Dashboard() {
       routerNavigate('/bot-settings?tab=features', { replace: true });
       return;
     }
+    if (slug === dashboardPages.appSettings.slug) setAppSettingsOpened(true);
     if (!Object.values(pages).some((item) => item.slug === slug)) {
       routerNavigate('/overview', { replace: true });
     }
@@ -116,7 +120,13 @@ export default function Dashboard() {
     chatButton.current?.focus({ preventScroll: true });
   }
   function openChatLink(path) {
-    if (findPage(path) !== page && !leave()) return;
+    const target = findPage(path);
+    // App settings open over the current page.
+    if (target === 'appSettings') {
+      setAppSettingsOpened(true);
+      return;
+    }
+    if (target !== page && !leave()) return;
     routerNavigate(path);
     if (window.matchMedia('(max-width: 74.99em)').matches) closeChat();
   }
@@ -154,7 +164,9 @@ export default function Dashboard() {
         navigate={navigate}
         onSyncProfile={syncProfile}
         profileSyncing={profileSyncing}
+        onOpenAppSettings={() => setAppSettingsOpened(true)}
       />
+      <AppSettingsModal opened={appSettingsOpened} onClose={() => setAppSettingsOpened(false)} />
       <AppShell.Main className={chatOpened ? undefined : 'chat-bubble-clearance'}>
         <Container size={1200} px={0}>
           <Stack gap="xl">

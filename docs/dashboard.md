@@ -151,6 +151,7 @@ providers are included, but not the text of successful replies.
 When asked where to change something, Hellbot replies with a link. `/bot-settings?tab=<tab>&focus=<setting>` and
 `/ai?tab=settings&focus=<setting>` scroll to a setting, `focus=ai.customProviders` opens **Add AI provider**, and
 `/api-keys?add=<provider>` opens **Add API key**. The chat makes only links to existing dashboard pages and tabs clickable.
+`/app-settings` opens **App settings** over the current page.
 Both the dashboard and Hellbot read the pages and tabs from `src/data/dashboardPages.json`.
 
 Labels, descriptions, and tabs of the settings are in `src/data/configFields.json`, which the settings pages and Hellbot

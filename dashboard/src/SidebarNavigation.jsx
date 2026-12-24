@@ -10,7 +10,6 @@ import {
   Text,
   Tooltip,
 } from '@mantine/core';
-import { useState } from 'react';
 import {
   IconAdjustments,
   IconBrain,
@@ -25,7 +24,6 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import dashboardPages from '../../src/data/dashboardPages.json';
-import AppSettingsModal from './AppSettingsModal.jsx';
 
 export const pages = {
   overview: { ...dashboardPages.overview, icon: IconLayoutDashboard },
@@ -47,9 +45,8 @@ export default function SidebarNavigation({
   navigate,
   onSyncProfile,
   profileSyncing,
+  onOpenAppSettings,
 }) {
-  const [settingsOpened, setSettingsOpened] = useState(false);
-
   return (
     <AppShell.Navbar p="md" className="hellbot-sidebar">
       <AppShell.Section>
@@ -134,12 +131,11 @@ export default function SidebarNavigation({
         <NavLink
           label="Settings"
           leftSection={<IconSettings size={19} stroke={1.7} />}
-          onClick={() => setSettingsOpened(true)}
+          onClick={onOpenAppSettings}
           mb={4}
           bdrs="sm"
         />
       </AppShell.Section>
-      <AppSettingsModal opened={settingsOpened} onClose={() => setSettingsOpened(false)} />
     </AppShell.Navbar>
   );
 }

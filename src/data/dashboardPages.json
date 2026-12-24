@@ -53,5 +53,10 @@
     "slug": "deploys",
     "title": "Deploys",
     "description": "Production releases, workflow progress and deployment logs."
+  },
+  "appSettings": {
+    "slug": "app-settings",
+    "title": "App settings",
+    "description": "Theme and font of this dashboard on this device. The Appearance tab of Bot settings is about the bot in Discord instead."
   }
 }
