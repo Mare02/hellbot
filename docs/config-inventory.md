@@ -101,7 +101,6 @@ missing fields using existing constants without overwriting profile values.
 | `owner.id`, `owner.name` | Protected shared owner identity; `utils/permissions.js`, `services/ai-tools/guild/access.js`, and `commands/info.js`. The owner ID is not editable; additional guild tool users are configured through `guildToolUserIds`. |
 | `bot.name`, `bot.description`, `bot.version`, `bot.inviteLink` | Code-owned bot metadata and derived URL. Used by info/help, prompts, and update notices. |
 | `discordMsgLengthLimit` | Discord/platform constant, not an editable application setting. |
-| `BUGSNAG_API_KEY` | Startup error reporting in `main.js`; remains an environment secret. |
 | `HELLBOT_MEMORY_DIR`, `HELLBOT_DATABASE_PATH`, `DASHBOARD_PORT` | Startup storage/listener settings. Remain process environment values. |
 | Future database encryption key | Shared process environment secret, added with task 4. Never persisted alongside the encrypted values. |
 

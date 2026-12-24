@@ -22,7 +22,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@bugsnag/js": "^8.0.0",
     "@mantine/charts": "9.7.3",
     "@mantine/core": "9.7.3",
     "@mantine/hooks": "9.7.3",

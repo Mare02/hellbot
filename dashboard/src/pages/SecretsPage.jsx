@@ -288,7 +288,7 @@ export default function SecretsPage({ profile, onDirty, onBusy }) {
                 </Group>
                 {group === 'Integrations' && (
                   <Text size="sm" c="dimmed">
-                    Weather does not need an API key. Bugsnag is configured through the environment.
+                    Weather does not need an API key.
                   </Text>
                 )}
                 {items.length ? (

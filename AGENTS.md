@@ -84,7 +84,6 @@ Project skills for the dashboard UI and backend patterns are in `.agents/skills/
 - `HELLBOT_DATABASE_PATH`: SQLite file (default `~/.local/share/hellbot/hellbot-db`, never inside the checkout)
 - `HELLBOT_ENCRYPTION_KEY`: required stable key for encrypting stored secrets
 - `HELLBOT_MEMORY_DIR`, `HELLBOT_LOG_DIR` (legacy log import only), `HELLBOT_IPC_DIR`, `DASHBOARD_PORT`, `HELLBOT_DASHBOARD_ORIGIN`
-- `BUGSNAG_API_KEY` enables startup error tracking
 - `.env` is gitignored; never commit it
 
 
@@ -124,7 +123,6 @@ module.exports = {
 
 ### Error Handling
 - Log errors to console with context (console output is captured into the SQLite application logs)
-- Use Bugsnag for error tracking in production
 - Provide user-friendly error messages
 - Never expose sensitive information in error messages
 

@@ -73,8 +73,8 @@ development mode. `npm run dashboard:start` and `npm run bot:prod` set productio
 mode. The dashboard displays the selected environment but cannot switch it. The
 development credentials are
 `DEV_DISCORD_TOKEN` and `DEV_CLIENT_ID`; production uses `DISCORD_TOKEN` and
-`CLIENT_ID`. Discord tokens, application keys, public keys, the database path,
-encryption key and Bugsnag startup key remain environment settings.
+`CLIENT_ID`. Discord tokens, application keys, public keys, the database path
+and encryption key remain environment settings.
 
 The bot loads its validated profile and credentials from this installation into an in-memory
 snapshot at startup. Saving a profile change writes SQLite and activity history,
@@ -227,8 +227,7 @@ The copied text contains secrets.
 Activity shows configuration changes for this bot and key operations in this
 installation. Secret values are never recorded. Errors & logs shows structured,
 redacted application logs for the active bot from the `application_logs` SQLite table.
-Records expire after seven days; filtering and pagination run in SQL. This is not
-a Bugsnag feed. Bugsnag remains a startup environment integration.
+Records expire after seven days; filtering and pagination run in SQL.
 
 ## Discord profile images
 

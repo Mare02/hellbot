@@ -36,6 +36,10 @@ async function shutdown() {
 async function start() {
   const profile = getProfile();
   cleanupLogging = installConsoleLogging({ profile, component: 'bot', secretProvider: peekSecrets });
+  // A rejected promise that nothing handles is logged, and the bot keeps running.
+  process.on('unhandledRejection', (error) => console.error('Unhandled rejection', { error }));
+  // Only records the crash. Node still ends the process, and PM2 starts it again.
+  process.on('uncaughtExceptionMonitor', (error) => console.error('Uncaught exception', { error }));
   runtime = initializeRuntimeConfig();
   if (profile === 'dev' && (!process.env.DEV_DISCORD_TOKEN || !process.env.DEV_CLIENT_ID)) {
     throw new Error(
@@ -48,8 +52,6 @@ async function start() {
   const { startJobs } = require('./kernel');
   const { startProblemAlerts } = require('./services/problemAlerts');
   dashboardChat = require('./services/dashboardChat');
-  const Bugsnag = require('@bugsnag/js');
-  if (process.env.BUGSNAG_API_KEY) Bugsnag.start({ apiKey: process.env.BUGSNAG_API_KEY });
 
   const getJobStatus = () => stopJobs?.getStatus() || [];
   client.on('clientReady', () => console.info('Discord bot connected', { profile }));

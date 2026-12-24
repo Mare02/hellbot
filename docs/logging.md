@@ -56,7 +56,7 @@ Redaction happens before persistence and console output, and again before return
 
 Sensitive nested properties are replaced with `[REDACTED]`. HTTP request/response bodies, message objects, prompt/content fields, attachments, buffers and unrecognized SDK error payloads are not collected. Do not intentionally log Discord chat text or AI prompts as plain messages: the logger cannot infer that arbitrary text represents private chat content. Prefer operation names, provider/model, command, status and safe identifiers.
 
-The console wrapper catches the application's existing `console.log`, `info`, `warn`, `error`, and `debug` calls. It does not intercept direct stdout/stderr writes, PM2's own logs, or arbitrary third-party file loggers. Unhandled errors should pass through the explicit startup error handler to be included in this feed.
+The console wrapper catches the application's existing `console.log`, `info`, `warn`, `error`, and `debug` calls. It does not intercept direct stdout/stderr writes, PM2's own logs, or arbitrary third-party file loggers. The bot also logs unhandled promise rejections and keeps running, and logs an uncaught exception before Node ends the process. A startup failure is logged by its own handler.
 
 Scheduled quote and future-news jobs run with `component=jobs` and their feature name as `command`. Each finished run is logged with its `outcome`, duration, and server counts as context, also when it succeeds. Each run carries a `jobRunId`; uncaught run failures include the error and duration, while per-guild delivery failures include guild details and a run summary. Presence rotation failures use `command=presenceRotation`. These entries are available through the dashboard Logs page and its component/command filters.
 
@@ -75,12 +75,6 @@ Each alert says what happened, the likely cause, and where to look in the dashbo
 The same problem is reported at most once in 6 hours. A sent alert is logged with `component=alerts` and the problem ID as context, and these entries are what prevents repeating it, also after a restart. If a check or message fails, the bot logs a warning and tries again after 5 minutes.
 
 Presence rotation is not covered, and the bot cannot report that it is offline or could not start. The code is in `src/services/problemAlerts/`.
-
-## Bugsnag boundary
-
-The existing application calls `Bugsnag.start({ apiKey: process.env.BUGSNAG_API_KEY })` during bot startup. A source audit found no explicit `Bugsnag.notify` calls in the application. Existing handled errors generally go through `console.error`; that does not by itself mean Bugsnag receives those errors. Bugsnag's enabled runtime integrations may report unhandled exceptions/rejections according to its SDK behavior and runtime configuration.
-
-The dashboard feed contains **local captured application logs only**. There is no Bugsnag event API integration, import, delivery confirmation, or historical Bugsnag event list in this feature. Bugsnag operates separately, and its own transmitted payloads are not sanitized by this local logging service.
 
 ## AI call payload history
 
