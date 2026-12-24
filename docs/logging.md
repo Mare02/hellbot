@@ -60,6 +60,22 @@ The console wrapper catches the application's existing `console.log`, `info`, `w
 
 Scheduled quote and future-news jobs run with `component=jobs` and their feature name as `command`. Each finished run is logged with its `outcome`, duration, and server counts as context, also when it succeeds. Each run carries a `jobRunId`; uncaught run failures include the error and duration, while per-guild delivery failures include guild details and a run summary. Presence rotation failures use `command=presenceRotation`. These entries are available through the dashboard Logs page and its component/command filters.
 
+## Problem alerts
+
+While the `features.problemAlerts` switch is on, the bot reads its own records every minute and sends the owner a Discord direct message when it finds a problem:
+
+| Problem | Reported when |
+| --- | --- |
+| Scheduled job | The latest run of a job in the last hour failed, or could not post in every server |
+| AI provider | The latest calls to one provider in the last hour all failed, the newest one in the last 15 minutes. The number of calls is the number of its API keys, but at least 3. Each call uses the next key, so this means that no key works. Key checks in the dashboard are ignored |
+| Errors | At least 10 errors were logged in 15 minutes. Errors of scheduled jobs are not counted, and errors of the `ai` component and of AI commands are not counted for 6 hours after an AI provider alert |
+
+Each alert says what happened, the likely cause, and where to look in the dashboard. It contains links when `HELLBOT_DASHBOARD_ORIGIN` is set for the bot process, otherwise the names of the pages.
+
+The same problem is reported at most once in 6 hours. A sent alert is logged with `component=alerts` and the problem ID as context, and these entries are what prevents repeating it, also after a restart. If a check or message fails, the bot logs a warning and tries again after 5 minutes.
+
+Presence rotation is not covered, and the bot cannot report that it is offline or could not start. The code is in `src/services/problemAlerts/`.
+
 ## Bugsnag boundary
 
 The existing application calls `Bugsnag.start({ apiKey: process.env.BUGSNAG_API_KEY })` during bot startup. A source audit found no explicit `Bugsnag.notify` calls in the application. Existing handled errors generally go through `console.error`; that does not by itself mean Bugsnag receives those errors. Bugsnag's enabled runtime integrations may report unhandled exceptions/rejections according to its SDK behavior and runtime configuration.

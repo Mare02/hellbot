@@ -107,11 +107,13 @@ missing fields using existing constants without overwriting profile values.
 
 ### Implemented feature settings
 
-The strict schema now includes `ai.tools`, nine supported `features` switches,
+The strict schema now includes `ai.tools`, ten supported `features` switches,
 and four `behavior` timing/probability settings, connected to their consumers:
 
 - Owner direct messages (`features.ownerDirectMessages`), handled in
   `services/ownerDirectMessages.js`.
+- Problem alerts to the owner (`features.problemAlerts`), handled in
+  `services/problemAlerts/`.
 - Mention/reply AI handling and random freewill replies; probability is currently
   hardcoded to 0.05 in `listeners/onNewMessageCreate.js`.
 - Role-request, verification, and ticket workflows.

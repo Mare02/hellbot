@@ -1,4 +1,4 @@
-const { createTrackedFetch } = require('../../services/aiUsage/tracking');
+const { createTrackedFetch, withAiCallContext } = require('../../services/aiUsage/tracking');
 const { getModelListRequest } = require('../../services/modelList');
 
 async function checkKey({ provider, value }, { allowGeneration, customProvider }) {
@@ -19,7 +19,9 @@ async function checkKey({ provider, value }, { allowGeneration, customProvider }
   try {
     if (provider === 'edenai') {
       const { useImageGen } = require('../../services/AIservice');
-      await useImageGen('A plain white square on a white background.', { apiKey: value });
+      await withAiCallContext({ operation: 'connection.check' }, () =>
+        useImageGen('A plain white square on a white background.', { apiKey: value })
+      );
       return {
         success: true,
         tested: true,

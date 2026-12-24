@@ -99,7 +99,7 @@ function startJobs(client, runtime) {
           } catch (error) {
             state.lastOutcome = 'error';
             state.failedGuildCount = null;
-            logRun({ outcome: 'error' }, () => {
+            logRun({ outcome: 'error', reason: error.message }, () => {
               console.error('Scheduled job failed', {
                 feature,
                 runId,

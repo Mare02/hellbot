@@ -98,6 +98,12 @@
     "label": "Owner direct messages",
     "description": "Let the bot owner chat and manage the server in direct messages."
   },
+  "features.problemAlerts": {
+    "tab": "features",
+    "label": "Problem alerts",
+    "description": "Send the bot owner a direct message when a scheduled job fails, AI calls keep failing, or errors pile up.",
+    "details": "The same problem is reported at most once in 6 hours."
+  },
   "features.randomReplies": {
     "tab": "features",
     "label": "Random replies",
