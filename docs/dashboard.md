@@ -134,7 +134,8 @@ with the values it already captured.
 The bot's picture in the bottom right corner opens a resizable sidebar where the owner talks to Hellbot and manages the
 server.
 
-Hellbot can also explain its own state in this chat. These tools only read, and only the owner's dashboard chat has them:
+Hellbot can also explain its own state, in this chat and in the owner's direct messages. These tools only read. They are never
+available in a server, where everyone in the channel would see the answer:
 
 | Tool | Returns |
 | --- | --- |
@@ -151,7 +152,8 @@ providers are included, but not the text of successful replies.
 When asked where to change something, Hellbot replies with a link. `/bot-settings?tab=<tab>&focus=<setting>` and
 `/ai?tab=settings&focus=<setting>` scroll to a setting, `focus=ai.customProviders` opens **Add AI provider**, and
 `/api-keys?add=<provider>` opens **Add API key**. The chat makes only links to existing dashboard pages and tabs clickable.
-`/app-settings` opens **App settings** over the current page.
+`/app-settings` opens **App settings** over the current page. In direct messages the links become full addresses when
+`HELLBOT_DASHBOARD_ORIGIN` is set for the bot process; otherwise only the name of the page is shown.
 Both the dashboard and Hellbot read the pages and tabs from `src/data/dashboardPages.json`.
 
 Labels, descriptions, and tabs of the settings are in `src/data/configFields.json`, which the settings pages and Hellbot

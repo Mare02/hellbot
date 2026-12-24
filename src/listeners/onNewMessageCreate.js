@@ -81,7 +81,7 @@ async function isReplyToBot(message) {
   }
 }
 
-module.exports = () => {
+module.exports = (_, { getJobStatus }) => {
   client.on('messageCreate', async (message) => {
     if (message.system || message.author.bot) {
       return;
@@ -96,7 +96,10 @@ module.exports = () => {
 
     if (!isPrefixCommand && isOwnerDirectMessage(message)) {
       await withLogContext({ component: 'ai', command: 'ownerDirectMessage' }, () =>
-        answerOwnerDirectMessage(message, (options) => generateReply(message, options))
+        answerOwnerDirectMessage(message, {
+          generateReply: (options) => generateReply(message, options),
+          getJobStatus,
+        })
       );
       return;
     }

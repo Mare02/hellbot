@@ -55,13 +55,13 @@ const callsDefinition = {
   function: {
     name: 'get_ai_calls',
     description:
-      'Look up the calls of Hellbot to its AI provider and why they failed, newest first. Without reply_id it lists recent failed calls from everywhere. To explain one of your earlier replies in this chat, pass its messageId as reply_id; this also returns the errors of tools used for it. Each retry is a separate call.',
+      'Look up the calls of Hellbot to its AI provider and why they failed, newest first. Without reply_id it lists recent failed calls from everywhere. To explain one of your earlier replies, pass reply_id; this also returns the errors of tools used for it. Each retry is a separate call.',
     parameters: {
       type: 'object',
       properties: {
         reply_id: {
           type: 'string',
-          description: 'messageId of your earlier reply, or a runId from a previous result.',
+          description: 'In the dashboard chat, the messageId of your reply. In Discord, the messageId of the owner message that it answered. Or a runId from a previous result.',
         },
         limit: {
           type: 'integer',

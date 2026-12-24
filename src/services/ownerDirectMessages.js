@@ -1,6 +1,7 @@
 const { ChannelType } = require('discord.js');
 const config = require('../utils/config');
 const { ownerDmPrompt } = require('../utils/aiPrompts');
+const { toDiscordLinks } = require('../utils/dashboardLinks');
 const { sendDiscordContent } = require('../utils/discordMessages');
 const { isPlanMessage } = require('./agent/discordUi');
 const { formatMessageContext } = require('./chatContext');
@@ -53,7 +54,7 @@ function showTyping(channel) {
   return () => clearInterval(timer);
 }
 
-async function answer(message, generateReply) {
+async function answer(message, { generateReply, getJobStatus }) {
   const stopTyping = showTyping(message.channel);
   try {
     const [guild, earlierMessages] = await Promise.all([
@@ -62,9 +63,15 @@ async function answer(message, generateReply) {
     ]);
     const reply = await generateReply({
       instructions: ownerDmPrompt({ guild, history: toHistory(earlierMessages, message.author.id) }),
-      toolOptions: { guild, chatContextBefore: message.id },
+      toolOptions: {
+        guild,
+        chatContextBefore: message.id,
+        // Lets get_ai_calls find the calls behind an earlier reply.
+        runId: message.id,
+        botDiagnostics: { client: message.client, getJobStatus },
+      },
     });
-    await sendDiscordContent(message.channel, reply);
+    await sendDiscordContent(message.channel, toDiscordLinks(reply));
   } catch (error) {
     console.error('Failed to answer an owner direct message:', error);
     await message.channel.send(`I couldn't answer: ${error.message}`).catch(() => {});
@@ -74,8 +81,8 @@ async function answer(message, generateReply) {
 }
 
 // Messages sent in quick succession are answered one by one, so each answer knows the previous one.
-function answerOwnerDirectMessage(message, generateReply) {
-  lastAnswer = lastAnswer.then(() => answer(message, generateReply));
+function answerOwnerDirectMessage(message, options) {
+  lastAnswer = lastAnswer.then(() => answer(message, options));
   return lastAnswer;
 }
 

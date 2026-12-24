@@ -51,17 +51,14 @@ async function start() {
   const Bugsnag = require('@bugsnag/js');
   if (process.env.BUGSNAG_API_KEY) Bugsnag.start({ apiKey: process.env.BUGSNAG_API_KEY });
 
+  const getJobStatus = () => stopJobs?.getStatus() || [];
   client.on('clientReady', () => console.info('Discord bot connected', { profile }));
-  Object.values(listeners).forEach((listener) => listener(client));
+  Object.values(listeners).forEach((listener) => listener(client, { getJobStatus }));
   stopJobs = startJobs(client, runtime);
   stopProblemAlerts = startProblemAlerts(client, runtime);
-  closeIpc = await startBotIpc(runtime, () => client.isReady(), () => stopJobs?.getStatus() || [], {
+  closeIpc = await startBotIpc(runtime, () => client.isReady(), getJobStatus, {
     startReply: (id, onChange) =>
-      dashboardChat.startReply(id, {
-        client,
-        onChange,
-        getJobStatus: () => stopJobs?.getStatus() || [],
-      }),
+      dashboardChat.startReply(id, { client, onChange, getJobStatus }),
     stopReply: dashboardChat.stopReply,
   });
   // Only after the socket is ours, because another running bot may still be answering.

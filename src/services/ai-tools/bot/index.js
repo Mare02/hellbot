@@ -17,8 +17,8 @@ function sanitizeResult(handler) {
   };
 }
 
-// Lets the owner ask Hellbot about its own settings, logs, and health. The caller has to pass
-// botDiagnostics, because an owner direct message looks the same as the dashboard chat here.
+// Lets the owner ask Hellbot about its own settings, logs, and health. Only private conversations
+// pass botDiagnostics, because everyone in a server channel would see the answer.
 function createBotToolSet({ botDiagnostics, user }) {
   if (!botDiagnostics || user?.id !== config.owner.id) {
     return { toolDefinitions: [], toolHandlers: {} };

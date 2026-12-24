@@ -70,7 +70,7 @@ While the `features.problemAlerts` switch is on, the bot reads its own records e
 | AI provider | The latest calls to one provider in the last hour all failed, the newest one in the last 15 minutes. The number of calls is the number of its API keys, but at least 3. Each call uses the next key, so this means that no key works. Key checks in the dashboard are ignored |
 | Errors | At least 10 errors were logged in 15 minutes. Errors of scheduled jobs are not counted, and errors of the `ai` component and of AI commands are not counted for 6 hours after an AI provider alert |
 
-Each alert says what happened, the likely cause, and where to look in the dashboard. It contains links when `HELLBOT_DASHBOARD_ORIGIN` is set for the bot process, otherwise the names of the pages.
+Each alert says what happened, the likely cause, and where to look in the dashboard. It contains links when `HELLBOT_DASHBOARD_ORIGIN` is set for the bot process, otherwise the names of the pages. The owner can ask about an alert in the same conversation, where Hellbot can [look up its own logs](dashboard.md#chat).
 
 The same problem is reported at most once in 6 hours. A sent alert is logged with `component=alerts` and the problem ID as context, and these entries are what prevents repeating it, also after a restart. If a check or message fails, the bot logs a warning and tries again after 5 minutes.
 

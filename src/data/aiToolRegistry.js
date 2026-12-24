@@ -15,37 +15,37 @@ module.exports = Object.freeze([
   {
     name: 'get_bot_status',
     description:
-      'Let Hellbot check its own uptime, version, Discord connection, and recent error counts. Available only to the bot owner in the dashboard chat.',
+      'Let Hellbot check its own uptime, version, Discord connection, and recent error counts. Available only to the bot owner, in the dashboard chat and in owner direct messages.',
     group: 'Hellbot diagnostics',
   },
   {
     name: 'get_bot_jobs',
     description:
-      'Let Hellbot look up its scheduled jobs, their next run, and recent results. Available only to the bot owner in the dashboard chat.',
+      'Let Hellbot look up its scheduled jobs, their next run, and recent results. Available only to the bot owner, in the dashboard chat and in owner direct messages.',
     group: 'Hellbot diagnostics',
   },
   {
     name: 'get_bot_config',
     description:
-      'Let Hellbot read its settings and available AI models, and link to them in the dashboard. API keys are never included. Available only to the bot owner in the dashboard chat.',
+      'Let Hellbot read its settings and available AI models, and link to them in the dashboard. API keys are never included. Available only to the bot owner, in the dashboard chat and in owner direct messages.',
     group: 'Hellbot diagnostics',
   },
   {
     name: 'get_config_history',
     description:
-      'Let Hellbot look up recent settings changes. Available only to the bot owner in the dashboard chat.',
+      'Let Hellbot look up recent settings changes. Available only to the bot owner, in the dashboard chat and in owner direct messages.',
     group: 'Hellbot diagnostics',
   },
   {
     name: 'get_bot_logs',
     description:
-      'Let Hellbot search its own application logs. Available only to the bot owner in the dashboard chat.',
+      'Let Hellbot search its own application logs. Available only to the bot owner, in the dashboard chat and in owner direct messages.',
     group: 'Hellbot diagnostics',
   },
   {
     name: 'get_ai_calls',
     description:
-      'Let Hellbot look up its AI provider calls and why they failed. Available only to the bot owner in the dashboard chat.',
+      'Let Hellbot look up its AI provider calls and why they failed. Available only to the bot owner, in the dashboard chat and in owner direct messages.',
     group: 'Hellbot diagnostics',
   },
   {

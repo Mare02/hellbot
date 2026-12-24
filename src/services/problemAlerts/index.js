@@ -1,5 +1,6 @@
 const dashboardPages = require('../../data/dashboardPages.json');
 const config = require('../../utils/config');
+const { discordLink } = require('../../utils/dashboardLinks');
 const { withLogContext } = require('../logging');
 const { findProblems } = require('./problems');
 
@@ -10,10 +11,8 @@ const LOG_COMPONENT = 'alerts';
 
 function describePage({ page, tab }) {
   const { slug, title, tabs } = dashboardPages[page];
-  const label = tab ? tabs[tab] : title;
-  const origin = process.env.HELLBOT_DASHBOARD_ORIGIN;
-  if (!origin) return tab ? `${title} → ${label}` : label;
-  return `[${label}](<${new URL(`/${slug}${tab ? `?tab=${tab}` : ''}`, origin)}>)`;
+  if (!tab) return discordLink(title, `/${slug}`);
+  return discordLink(tabs[tab], `/${slug}?tab=${tab}`, `${title} → ${tabs[tab]}`);
 }
 
 function formatAlert({ title, details, pages }) {
