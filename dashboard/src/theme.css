@@ -15,6 +15,12 @@
   background: var(--hellbot-surface-color);
 }
 
+/* Separated accordion items are as light as the card in light themes, so they need an edge. */
+[data-mantine-color-scheme='light'] .config-section-card .mantine-Accordion-item {
+  background: var(--mantine-color-surface-0);
+  border-color: var(--mantine-color-default-border);
+}
+
 [data-mantine-color-scheme='light'] .overview-table-secondary {
   color: #4b5563;
 }
