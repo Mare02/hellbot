@@ -249,6 +249,25 @@ const discordIdSections = [
 
 const jobFeatures = ['dailyQuotes', 'futureNews', 'presenceRotation'];
 
+const parseIds = (text) => [...new Set(text.split(/[\s,]+/).filter(Boolean))];
+
+function IdListInput({ ids, onChange, ...props }) {
+  const [text, setText] = useState(() => ids.join('\n'));
+  // Keep what was typed, including trailing separators, unless the IDs changed elsewhere (e.g. Discard).
+  const value = parseIds(text).join() === ids.join() ? text : ids.join('\n');
+
+  return (
+    <Textarea
+      {...props}
+      value={value}
+      onChange={(event) => {
+        setText(event.currentTarget.value);
+        onChange(parseIds(event.currentTarget.value));
+      }}
+    />
+  );
+}
+
 function GuildsAccessSection({ form, update, fieldError }) {
   const disabledGuildIds = form.disabledGuildIds || [];
 
@@ -257,14 +276,11 @@ function GuildsAccessSection({ form, update, fieldError }) {
       title="Guilds access"
       description="Choose which Discord guilds can use this bot. Changes are stored with the configuration and apply when you save."
     >
-      <Textarea
+      <IdListInput
         label="Guild management access"
         description="Discord user IDs allowed to use Hellbot's guild management tools in this profile. The bot owner always keeps access. Enter one ID per line."
-        value={(form.guildToolUserIds || []).join('\n')}
-        onChange={(event) => {
-          const userIds = [...new Set(event.currentTarget.value.split(/[\s,]+/).filter(Boolean))];
-          update('guildToolUserIds', userIds);
-        }}
+        ids={form.guildToolUserIds || []}
+        onChange={(userIds) => update('guildToolUserIds', userIds)}
         autosize
         minRows={2}
         maxRows={8}
