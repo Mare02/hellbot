@@ -5,7 +5,7 @@ import { useState } from 'react';
 const splitIds = (text) => text.split(/[\s,]+/).filter(Boolean);
 const filledRows = (rows) => rows.map((row) => row.trim()).filter(Boolean);
 
-export default function IdListInput({ ids, onChange, rowError, label, description, error }) {
+export default function IdListInput({ ids, onChange, rowError, label, description, error, setting }) {
   const [draft, setDraft] = useState(ids);
   const [focusIndex, setFocusIndex] = useState(null);
   // The draft keeps empty rows; drop it when the IDs change elsewhere (e.g. Discard).
@@ -34,7 +34,13 @@ export default function IdListInput({ ids, onChange, rowError, label, descriptio
   };
 
   return (
-    <Input.Wrapper label={label} description={description} error={error} labelElement="div">
+    <Input.Wrapper
+      label={label}
+      description={description}
+      error={error}
+      labelElement="div"
+      data-setting={setting}
+    >
       <Stack gap="xs" my="xs" align="flex-start">
         {rows.map((row, index) => (
           <Group key={index} gap="xs" wrap="nowrap" align="flex-start" w="100%">

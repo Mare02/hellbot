@@ -13,30 +13,25 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import configFields from '../../src/data/configFields.json';
 import { Section } from './components';
 import AiToolsSection from './AiToolsSection';
 import GuildsSection from './pages/GuildsSection';
 import IdListInput from './IdListInput';
 
-const featureLabels = {
-  mentionReplies: ['Mention replies', 'Reply when someone mentions the bot.'],
-  ownerDirectMessages: ['Owner direct messages', 'Let the bot owner chat and manage the server in direct messages.'],
-  randomReplies: ['Random replies', 'Occasionally join conversations without a mention.'],
-  roleRequests: ['Role requests', 'Allow members to request supported roles.'],
-  verification: ['Verification', 'Handle the Hellbot verification workflow.'],
-  ticketReplies: ['Ticket replies', 'Enable Hellbot replies inside ticket conversations.'],
-  dailyQuotes: ['Daily quotes', 'Publish a quote on the configured schedule.'],
-  futureNews: ['Future news', 'Publish generated future news on the configured schedule.'],
-  presenceRotation: ['Presence rotation', 'Periodically change the bot presence.'],
-};
+// Texts come from the list that Hellbot reads too. The attribute lets a link from the chat find the field.
+function settingProps(path) {
+  const { label, description } = configFields[path];
+  return { label, description, wrapperProps: { 'data-setting': path } };
+}
 
 const groqTextModelOptions = [
   'openai/gpt-oss-120b',
   'qwen/qwen3.8-27b',
 ];
 
-export function AiSettingsForm({ form, update, fieldError, catalog }) {
+export function AiSettingsForm({ form, update, fieldError, catalog, focus }) {
   const [providerModal, setProviderModal] = useState(false);
   const [providerName, setProviderName] = useState('');
   const [baseUrl, setBaseUrl] = useState('');
@@ -49,6 +44,10 @@ export function AiSettingsForm({ form, update, fieldError, catalog }) {
     .replace(/^_|_$/g, '')
     .slice(0, 40)}`;
   const selectedCustomProvider = customProviders.find((item) => item.id === form.ai.provider);
+
+  useEffect(() => {
+    if (focus === 'ai.customProviders') setProviderModal(true);
+  }, [focus]);
 
   function addProvider() {
     update('ai.customProviders', [
@@ -74,7 +73,7 @@ export function AiSettingsForm({ form, update, fieldError, catalog }) {
         description="Choose the provider and models used by this bot. API keys are shared and managed separately."
       >
         <Select
-          label="AI provider"
+          {...settingProps('ai.provider')}
           data={[
             { value: 'groq', label: 'Groq' },
             { value: 'google', label: 'Google' },
@@ -112,7 +111,7 @@ export function AiSettingsForm({ form, update, fieldError, catalog }) {
         ) : form.ai.provider === 'groq' ? (
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <Autocomplete
-              label="Text model"
+              {...settingProps('ai.models.groq.text')}
               data={groqTextModelOptions}
               value={form.ai.models.groq.text}
               onChange={(value) => update('ai.models.groq.text', value)}
@@ -120,7 +119,7 @@ export function AiSettingsForm({ form, update, fieldError, catalog }) {
               error={fieldError('ai.models.groq.text')}
             />
             <TextInput
-              label="Vision model"
+              {...settingProps('ai.models.groq.vision')}
               value={form.ai.models.groq.vision}
               onChange={(event) => update('ai.models.groq.vision', event.currentTarget.value)}
               maxLength={200}
@@ -130,14 +129,14 @@ export function AiSettingsForm({ form, update, fieldError, catalog }) {
         ) : (
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <TextInput
-              label="Text model"
+              {...settingProps('ai.models.google.text')}
               value={form.ai.models.google.text}
               onChange={(event) => update('ai.models.google.text', event.currentTarget.value)}
               maxLength={200}
               error={fieldError('ai.models.google.text')}
             />
             <TextInput
-              label="Vision model"
+              {...settingProps('ai.models.google.vision')}
               value={form.ai.models.google.vision}
               onChange={(event) => update('ai.models.google.vision', event.currentTarget.value)}
               maxLength={200}
@@ -159,7 +158,12 @@ export function AiSettingsForm({ form, update, fieldError, catalog }) {
           </Text>
         )}
       </Section>
-      <AiToolsSection enabledTools={form.ai.tools} catalog={catalog} update={update} />
+      <AiToolsSection
+        enabledTools={form.ai.tools}
+        catalog={catalog}
+        update={update}
+        focus={focus}
+      />
       <Modal opened={providerModal} onClose={() => setProviderModal(false)} title="Add AI provider">
         <Stack>
           <TextInput
@@ -207,45 +211,22 @@ export function AiSettingsForm({ form, update, fieldError, catalog }) {
 }
 
 const discordIdSections = [
-  {
-    title: 'Guilds',
-    fields: [
-      ['homeServerId', 'Home guild ID'],
-      ['testingServerId', 'Testing guild ID'],
-    ],
-  },
+  { title: 'Guilds', fields: ['homeServerId', 'testingServerId'] },
   {
     title: 'Channels',
     fields: [
-      [
-        'logChannelId',
-        'Log channel ID',
-        'Reserved setting; no current bot feature publishes to this channel.',
-      ],
-      ['verifyChannelId', 'Verification channel ID'],
-      ['generalChannelId', 'General channel ID'],
-      ['hellbotUpdatesChannelId', 'Hellbot updates channel ID'],
-      ['masterCreationsChannelId', 'Master creations channel ID'],
-      ['uniqueCreationsChannelId', 'Unique creations channel ID'],
-      ['masterPhotosChannelId', 'Master photos channel ID'],
-      ['verificationLogsChannelId', 'Verification logs channel ID'],
+      'logChannelId',
+      'verifyChannelId',
+      'generalChannelId',
+      'hellbotUpdatesChannelId',
+      'masterCreationsChannelId',
+      'uniqueCreationsChannelId',
+      'masterPhotosChannelId',
+      'verificationLogsChannelId',
     ],
   },
-  {
-    title: 'Categories',
-    fields: [['minecraftCategoryId', 'Minecraft category ID']],
-  },
-  {
-    title: 'Roles',
-    fields: [
-      [
-        'staffMemberRoleId',
-        'Staff notification role ID',
-        'Used for staff notifications only. Command permissions use the member’s effective Discord permissions.',
-      ],
-      ['verifiedRoleId', 'Verified role ID'],
-    ],
-  },
+  { title: 'Categories', fields: ['minecraftCategoryId'] },
+  { title: 'Roles', fields: ['staffMemberRoleId', 'verifiedRoleId'] },
 ];
 
 const jobFeatures = ['dailyQuotes', 'futureNews', 'presenceRotation'];
@@ -259,8 +240,9 @@ function GuildsAccessSection({ form, update, fieldError }) {
       description="Choose which Discord guilds can use this bot. Changes are stored with the configuration and apply when you save."
     >
       <IdListInput
-        label="Guild management access"
-        description="Discord user IDs allowed to use Hellbot's guild management tools in this profile. The bot owner always keeps access."
+        setting="guildToolUserIds"
+        label={configFields.guildToolUserIds.label}
+        description={configFields.guildToolUserIds.description}
         ids={form.guildToolUserIds || []}
         onChange={(userIds) => update('guildToolUserIds', userIds)}
         rowError={(index) => fieldError(`guildToolUserIds.${index}`)}
@@ -292,14 +274,14 @@ export function BotSettingsForm({ form, update, fieldError, section }) {
         >
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <TextInput
-              label="Command prefix"
+              {...settingProps('commandsPrefix')}
               value={form.commandsPrefix}
               maxLength={32}
               onChange={(event) => update('commandsPrefix', event.currentTarget.value)}
               error={fieldError('commandsPrefix')}
             />
             <ColorInput
-              label="Embed color"
+              {...settingProps('embedColor')}
               format="hex"
               value={form.embedColor}
               onChange={(value) => update('embedColor', value)}
@@ -314,8 +296,7 @@ export function BotSettingsForm({ form, update, fieldError, section }) {
           description="Set the personality and style Hellbot uses for AI-generated text, including replies, summaries, and scheduled future news."
         >
           <Textarea
-            label="Character prompt"
-            description="Describe how Hellbot should sound and behave. Task, safety, and tool instructions remain managed by the bot."
+            {...settingProps('behavior.characterPrompt')}
             placeholder="Enter the character prompt for this bot."
             value={form.behavior.characterPrompt}
             maxLength={8000}
@@ -336,11 +317,10 @@ export function BotSettingsForm({ form, update, fieldError, section }) {
           description="IDs apply to this profile. Enable Developer Mode in Discord to copy IDs. Saved changes affect subsequent operations."
         >
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
-            {fields.map(([name, label, description]) => (
+            {fields.map((name) => (
               <TextInput
                 key={name}
-                label={label}
-                description={description}
+                {...settingProps(name)}
                 value={form[name] ?? ''}
                 maxLength={20}
                 onChange={(event) => update(name, event.currentTarget.value)}
@@ -357,20 +337,19 @@ export function BotSettingsForm({ form, update, fieldError, section }) {
         >
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <TextInput
-              label="Request channel ID"
+              {...settingProps('roleRequests.requestChannelId')}
               value={form.roleRequests.requestChannelId}
               onChange={(event) => update('roleRequests.requestChannelId', event.currentTarget.value)}
               error={fieldError('roleRequests.requestChannelId')}
             />
             <TextInput
-              label="Review channel ID"
+              {...settingProps('roleRequests.reviewChannelId')}
               value={form.roleRequests.reviewChannelId}
               onChange={(event) => update('roleRequests.reviewChannelId', event.currentTarget.value)}
               error={fieldError('roleRequests.reviewChannelId')}
             />
             <TextInput
-              label="Anchor role ID"
-              description="Required for production role requests. Not used in development."
+              {...settingProps('roleRequests.anchorRoleId')}
               value={form.roleRequests.anchorRoleId || ''}
               onChange={(event) =>
                 update('roleRequests.anchorRoleId', event.currentTarget.value || null)
@@ -409,8 +388,7 @@ export function FeaturesForm({ form, update, fieldError, section }) {
             {featureEntries.map(([name, enabled]) => (
               <Switch
                 key={name}
-                label={featureLabels[name]?.[0] || name}
-                description={featureLabels[name]?.[1]}
+                {...settingProps(`features.${name}`)}
                 checked={enabled}
                 onChange={(event) => update(`features.${name}`, event.currentTarget.checked)}
               />
@@ -423,21 +401,19 @@ export function FeaturesForm({ form, update, fieldError, section }) {
         >
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <TextInput
-              label="Daily quote schedule"
-              description="Cron format, for example: 0 8 * * *"
+              {...settingProps('behavior.dailyQuoteSchedule')}
               value={form.behavior.dailyQuoteSchedule}
               onChange={(event) => update('behavior.dailyQuoteSchedule', event.currentTarget.value)}
               error={fieldError('behavior.dailyQuoteSchedule')}
             />
             <TextInput
-              label="Future news schedule"
-              description="Cron format, for example: 0 18 * * *"
+              {...settingProps('behavior.futureNewsSchedule')}
               value={form.behavior.futureNewsSchedule}
               onChange={(event) => update('behavior.futureNewsSchedule', event.currentTarget.value)}
               error={fieldError('behavior.futureNewsSchedule')}
             />
             <NumberInput
-              label="Presence rotation interval"
+              {...settingProps('behavior.presenceRotationMinutes')}
               suffix=" min"
               value={form.behavior.presenceRotationMinutes}
               min={1}
@@ -462,8 +438,7 @@ export function FeaturesForm({ form, update, fieldError, section }) {
           {featureEntries.map(([name, enabled]) => (
             <Switch
               key={name}
-              label={featureLabels[name]?.[0] || name}
-              description={featureLabels[name]?.[1]}
+              {...settingProps(`features.${name}`)}
               checked={enabled}
               onChange={(event) => update(`features.${name}`, event.currentTarget.checked)}
             />
@@ -475,8 +450,7 @@ export function FeaturesForm({ form, update, fieldError, section }) {
         description="Adjust how often Hellbot joins conversations without a mention."
       >
         <NumberInput
-          label="Random reply probability"
-          description="0 disables random selection; 1 replies to every eligible message."
+          {...settingProps('behavior.randomReplyProbability')}
           value={form.behavior.randomReplyProbability}
           min={0}
           max={1}

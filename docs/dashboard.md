@@ -134,6 +134,27 @@ with the values it already captured.
 The bot's picture in the bottom right corner opens a resizable sidebar where the owner talks to Hellbot and manages the
 server.
 
+Hellbot can also explain its own state in this chat. These tools only read, and only the owner's dashboard chat has them:
+
+| Tool | Returns |
+| --- | --- |
+| `get_bot_status` | Uptime, deployed commit, Discord connection, whether saved settings are applied, and error counts for 24 hours |
+| `get_bot_jobs` | Scheduled jobs with their next run and recent results |
+| `get_bot_config` | One section of the settings, with allowed values and links. `ai_models` asks the provider for its model list |
+| `get_config_history` | Recent setting and API key changes |
+| `get_bot_logs` | Application logs of the bot or dashboard |
+| `get_ai_calls` | Failed AI calls, or all calls and tool errors behind one reply |
+
+API keys are never returned, and every result is redacted before it reaches the AI provider. Error responses from AI
+providers are included, but not the text of successful replies.
+
+When asked where to change something, Hellbot replies with a link. `/bot-settings?tab=<tab>&focus=<setting>` and
+`/ai?tab=settings&focus=<setting>` scroll to a setting, `focus=ai.customProviders` opens **Add AI provider**, and
+`/api-keys?add=<provider>` opens **Add API key**. The chat makes only links to dashboard pages clickable.
+
+Labels, descriptions, and tabs of the settings are in `src/data/configFields.json`, which the settings pages and Hellbot
+both use. Add an entry there for every new setting.
+
 ## Agent tasks
 
 The **Agent tasks** tab lists AI requests for which the
@@ -158,7 +179,7 @@ interactions are not backfilled.
 The **Overview** health panel shows whether the bot process is connected and ready,
 its uptime and start time, the error count and latest error from the past 24 hours,
 and the last run status of scheduled quote and future-news jobs. Scheduled-job
-results are kept in process memory and reset when the bot restarts. Use **Refresh**
+results shown there are kept in process memory and reset when the bot restarts; the logs keep every run for 7 days. Use **Refresh**
 on Overview to request current health.
 
 ## API keys

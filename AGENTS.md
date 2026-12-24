@@ -164,6 +164,8 @@ module.exports = {
 - Add tools in `src/services/ai-tools/` and register them in `src/data/aiToolRegistry.js`; tool availability is configurable per profile (`ai.tools`)
 - Keep tool responses small to avoid large model inputs
 - Memory tools are not available to `freewill`, scheduled jobs or direct messages, except the owner's (see `docs/ai-memory.md`)
+- Tools in `src/services/ai-tools/bot/` let the owner's dashboard chat read Hellbot's own settings, logs, and status. They must not change anything or return credentials
+- Describe every new setting in `src/data/configFields.json`
 - Server tools take the server from the `guild` option, never from `channel.guild`, because direct messages have no server
 
 ### Image Generation

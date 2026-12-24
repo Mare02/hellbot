@@ -1,6 +1,6 @@
 const { AsyncLocalStorage } = require('node:async_hooks');
 const { createRedactor } = require('./redaction');
-const { assertProfile, createWriter, readEntries } = require('./storage');
+const { assertProfile, createWriter, readEntries, countEntries } = require('./storage');
 
 const LEVELS = ['debug', 'info', 'warn', 'error'];
 const contextStorage = new AsyncLocalStorage();
@@ -205,4 +205,9 @@ function readLogs(profile, filters = {}, database) {
   return { ...result, items };
 }
 
-module.exports = { createLogger, installConsoleLogging, readLogs, withLogContext };
+// Counts matching records by level, component, and command.
+function summarizeLogs(profile, filters, database) {
+  return countEntries(database, profile, validateFilters(filters));
+}
+
+module.exports = { createLogger, installConsoleLogging, readLogs, summarizeLogs, withLogContext };

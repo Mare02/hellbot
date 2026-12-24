@@ -50,13 +50,19 @@ Tasks are kept for 30 days. Known secrets and credential fields are redacted, an
 
 Disable `load_tools` and `update_plan` in the dashboard. With both disabled, requests are identical to the plain tool loop.
 
-Saving any setting in the dashboard stores these tool names, and `send_direct_message`, in the profile. Older code rejects tool names it does not know and refuses a newer database schema, so it will not start with this database.
+Saving any setting in the dashboard stores these tool names, `send_direct_message`, and the [read-only bot tools](dashboard.md#chat) in the profile. Older code rejects tool names it does not know and refuses a newer database schema, so it will not start with this database.
 
 To go back to the release before the dashboard chat (schema 10), stop the bot and dashboard, back up the database, and run the following. It deletes all dashboard chats:
 
 ```sql
 UPDATE profile_configs
-SET config_json = json_remove(config_json, '$.ai.tools.send_direct_message');
+SET config_json = json_remove(config_json, '$.ai.tools.send_direct_message',
+  '$.ai.tools.get_bot_status',
+  '$.ai.tools.get_bot_jobs',
+  '$.ai.tools.get_bot_config',
+  '$.ai.tools.get_config_history',
+  '$.ai.tools.get_bot_logs',
+  '$.ai.tools.get_ai_calls');
 DROP TABLE chat_images;
 DROP TABLE chat_messages;
 DROP TABLE chats;
@@ -68,7 +74,13 @@ To go back to code from before the agent layer, stop the bot and dashboard, back
 ```sql
 UPDATE profile_configs
 SET config_json = json_remove(config_json, '$.ai.tools.load_tools', '$.ai.tools.update_plan',
-  '$.ai.tools.send_direct_message', '$.features.ownerDirectMessages');
+  '$.ai.tools.send_direct_message', '$.features.ownerDirectMessages',
+  '$.ai.tools.get_bot_status',
+  '$.ai.tools.get_bot_jobs',
+  '$.ai.tools.get_bot_config',
+  '$.ai.tools.get_config_history',
+  '$.ai.tools.get_bot_logs',
+  '$.ai.tools.get_ai_calls');
 DROP TABLE chat_images;
 DROP TABLE chat_messages;
 DROP TABLE chats;

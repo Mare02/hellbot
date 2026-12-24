@@ -9,6 +9,7 @@ const {
   memoryToolsPrompt,
 } = require('./memory');
 const { createGuildToolSet } = require('./guild');
+const { createBotToolSet } = require('./bot');
 const { permissionToolNames, permissionNamesPrompt } = require('./guild/permissionNames');
 const { initializeRuntimeConfig } = require('../config/runtime');
 const registry = require('../../data/aiToolRegistry');
@@ -40,6 +41,7 @@ async function createToolSet(channel, options = {}) {
     ? await createMemoryToolSet(context)
     : { toolDefinitions: [], toolHandlers: {} };
   const guildToolSet = createGuildToolSet(context);
+  const botToolSet = createBotToolSet(context);
   const memoryEnabled =
     memoryToolSet.toolDefinitions.some((tool) => tool.function.name === 'search_memory') &&
     isToolEnabled('search_memory') &&
@@ -49,6 +51,7 @@ async function createToolSet(channel, options = {}) {
     forecastTool.definition,
     chatContextTool.definition,
     exchangeRatesTool.definition,
+    ...botToolSet.toolDefinitions,
     ...guildToolSet.toolDefinitions,
     ...memoryToolSet.toolDefinitions,
   ];
@@ -60,6 +63,7 @@ async function createToolSet(channel, options = {}) {
       options.chatContextHandler ||
       chatContextTool.createHandler(channel, { before: options.chatContextBefore }),
     [exchangeRatesTool.definition.function.name]: exchangeRatesTool.handler,
+    ...botToolSet.toolHandlers,
     ...guildToolSet.toolHandlers,
     ...memoryToolSet.toolHandlers,
   };

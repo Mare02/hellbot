@@ -11,6 +11,7 @@ const filterSchema = z.strictObject({
   provider: z.string().min(1).max(100).optional(),
   model: z.string().min(1).max(200).optional(),
   outcome: z.enum(['pending', 'success', 'error']).optional(),
+  runId: z.string().min(1).max(100).optional(),
   page: z.coerce.number().int().min(1).max(100000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
@@ -112,6 +113,10 @@ function createAiUsageStore(database, { secretProvider = () => ({}) } = {}) {
       if (!filters[name]) continue;
       clauses.push(`c.${name} = @${name}`);
       params[name] = filters[name];
+    }
+    if (filters.runId) {
+      clauses.push('c.run_id = @runId');
+      params.runId = filters.runId;
     }
     return { filters, from, to, params, where: clauses.join(' AND ') };
   }

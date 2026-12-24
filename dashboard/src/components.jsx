@@ -30,9 +30,15 @@ export function ResourceState({
   return null;
 }
 
-export function Section({ title, description, children }) {
+export function Section({ title, description, setting, children }) {
   return (
-    <Paper className="config-section-card" withBorder p={{ base: 'md', sm: 'xl' }} radius="md">
+    <Paper
+      className="config-section-card"
+      withBorder
+      p={{ base: 'md', sm: 'xl' }}
+      radius="md"
+      data-setting={setting}
+    >
       <Stack gap="lg">
         <Stack gap={4}>
           <Text fw={600}>{title}</Text>

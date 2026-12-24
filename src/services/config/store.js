@@ -214,6 +214,11 @@ function createConfigStore(database) {
         } else {
           // Audit snapshots retain the schema they had when the event was recorded.
           changes = changedValues(beforeSnapshot, afterSnapshot);
+          // Settings added by a new version get their defaults in the next save, but nobody changed them.
+          if (row.action === 'config_updated' && row.changed_paths_json) {
+            const changedPaths = new Set(JSON.parse(row.changed_paths_json));
+            changes = changes.filter(({ path }) => changedPaths.has(path));
+          }
         }
       }
       return { event: historyEvent(row), changes };

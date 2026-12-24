@@ -18,7 +18,7 @@ let active = null;
 
 const chats = () => initializeRuntimeConfig().chats;
 
-function toEntry({ id, role, content, status, createdAt, images }, textLimit) {
+function toEntry({ id, role, content, status, error, createdAt, images }, textLimit) {
   const isCut = content?.length > textLimit;
   return {
     messageId: id,
@@ -27,6 +27,7 @@ function toEntry({ id, role, content, status, createdAt, images }, textLimit) {
     content: isCut ? `${content.slice(0, textLimit).toWellFormed()}…` : content,
     ...(isCut ? { cut: true } : {}),
     ...(status && status !== 'completed' ? { status } : {}),
+    ...(error ? { error } : {}),
     ...(images.length ? { images: images.length } : {}),
   };
 }
@@ -77,7 +78,7 @@ function createImageLookup(chatId) {
   };
 }
 
-async function generateReply({ id, chatId }, { client, signal, onChange }) {
+async function generateReply({ id, chatId }, { client, signal, onChange, getJobStatus }) {
   const [request, ...earlier] = chats().earlier(chatId, id, HISTORY_LENGTH + 1);
   const history = toEntries(earlier, ENTRY_TEXT_LIMIT);
   const guild = await fetchManagedGuild(client);
@@ -106,6 +107,7 @@ async function generateReply({ id, chatId }, { client, signal, onChange }) {
         }
       },
       chatImage: createImageLookup(chatId),
+      botDiagnostics: { client, getJobStatus },
       onError: (error) => {
         failure = error;
       },
@@ -127,12 +129,12 @@ async function answer(message, run) {
 }
 
 // Claims a queued reply and answers it in the background. Returns null when it cannot be claimed.
-function startReply(id, { client, onChange }) {
+function startReply(id, { client, onChange, getJobStatus }) {
   if (active || !chats().claim(id)) return null;
   const controller = new AbortController();
   active = { id, controller };
   return withLogContext({ component: 'ai', command: 'dashboardChat' }, () =>
-    answer(chats().message(id), { client, signal: controller.signal, onChange })
+    answer(chats().message(id), { client, signal: controller.signal, onChange, getJobStatus })
       .catch((error) => console.error('Failed to save a dashboard chat reply:', error))
       .finally(() => {
         active = null;

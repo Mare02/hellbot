@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Accordion, Badge, Group, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { ExpandableText, Section } from './components';
@@ -20,9 +20,15 @@ function ToolToggle({ tool, update }) {
   );
 }
 
-export default function AiToolsSection({ enabledTools, catalog, update }) {
+const FOCUS_PATH = 'ai.tools';
+
+export default function AiToolsSection({ enabledTools, catalog, update, focus }) {
   const [search, setSearch] = useState('');
   const [openedGroups, setOpenedGroups] = useState(['Chat']);
+  // A link to one tool shows it by searching for it, because its group may be closed.
+  useEffect(() => {
+    if (focus?.startsWith(FOCUS_PATH)) setSearch(focus.slice(FOCUS_PATH.length + 1));
+  }, [focus]);
   const catalogByName = new Map((catalog.data?.tools || []).map((tool) => [tool.name, tool]));
   const tools = Object.entries(enabledTools).map(([name, enabled]) => ({
     name,
@@ -43,6 +49,7 @@ export default function AiToolsSection({ enabledTools, catalog, update }) {
 
   return (
     <Section
+      setting="ai.tools"
       title="AI tools"
       description="Control which tools the AI can call for this bot. Disabling a tool removes it from future AI requests."
     >

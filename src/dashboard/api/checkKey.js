@@ -1,4 +1,5 @@
 const { createTrackedFetch } = require('../../services/aiUsage/tracking');
+const { getModelListRequest } = require('../../services/modelList');
 
 async function checkKey({ provider, value }, { allowGeneration, customProvider }) {
   if (provider === 'edenai' && !allowGeneration) {
@@ -26,14 +27,6 @@ async function checkKey({ provider, value }, { allowGeneration, customProvider }
       };
     }
     const checks = {
-      groq: {
-        endpoint: 'https://api.groq.com/openai/v1/models',
-        headers: { Authorization: `Bearer ${value}` },
-      },
-      google: {
-        endpoint: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
-        headers: { 'x-goog-api-key': value },
-      },
       newsapi: {
         endpoint: 'https://newsapi.org/v2/top-headlines?country=us&pageSize=1',
         headers: { 'X-Api-Key': value },
@@ -49,18 +42,20 @@ async function checkKey({ provider, value }, { allowGeneration, customProvider }
         accepts: (data) => Array.isArray(data) && typeof data[0]?.quote === 'string',
       },
     };
-    if (provider.startsWith('custom_')) {
-      checks[provider] = {
-        endpoint: new URL('models', `${customProvider.baseUrl.replace(/\/$/, '')}/`).toString(),
-        headers: { Authorization: `Bearer ${value}` },
-      };
+    const isTextProvider = ['groq', 'google'].includes(provider) || provider.startsWith('custom_');
+    if (isTextProvider) {
+      checks[provider] = getModelListRequest({
+        provider,
+        key: value,
+        baseUrl: customProvider?.baseUrl,
+        pageSize: 1,
+      });
     }
     const check = Object.hasOwn(checks, provider) ? checks[provider] : null;
     if (!check) return { success: false, tested: false, message: 'Unsupported provider.' };
-    const providerFetch =
-      ['groq', 'google'].includes(provider) || provider.startsWith('custom_')
-        ? createTrackedFetch({ provider, operation: 'connection.check' })
-        : fetch;
+    const providerFetch = isTextProvider
+      ? createTrackedFetch({ provider, operation: 'connection.check' })
+      : fetch;
     const response = await providerFetch(check.endpoint, {
       headers: check.headers,
       signal: AbortSignal.timeout(15000),

@@ -20,6 +20,7 @@ import { ResourceState } from './components';
 import { useResource } from './useResource';
 import { AiSettingsForm, BotSettingsForm } from './ConfigForms';
 import LazyContent from './LazyContent';
+import { useSettingLink } from './settingLinks';
 import './ConfigPages.css';
 
 const botSettingsSections = [
@@ -95,6 +96,7 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
       setForm(structuredClone(resource.data.config));
     }
   }, [resource.data]);
+  const focus = useSettingLink(Boolean(form) && !resource.loading);
   const changes = original && form ? changedFields(original, form) : {};
   const dirty = Object.keys(changes).length > 0;
   const changedSectionCount = page === 'settings'
@@ -167,7 +169,13 @@ export default function ConfigPage({ profile, page, onDirty, onBusy }) {
     <Fieldset disabled={busy} variant="unstyled">
       <Stack gap="lg" w="100%">
         {page === 'ai' && (
-          <AiSettingsForm form={form} update={update} fieldError={fieldError} catalog={catalog} />
+          <AiSettingsForm
+            form={form}
+            update={update}
+            fieldError={fieldError}
+            catalog={catalog}
+            focus={focus}
+          />
         )}
         {page === 'settings' && (
           <BotSettingsForm

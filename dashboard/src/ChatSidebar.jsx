@@ -32,12 +32,14 @@ import { api, dateLabel } from './api';
 import BotAvatar from './BotAvatar';
 import { MAX_IMAGES, useImageAttachments } from './chatImages';
 import { ResourceState } from './components';
+import { TextWithLinks } from './settingLinks';
 import { useLiveChat } from './useLiveChat';
 import { useResource } from './useResource';
 import './ChatSidebar.css';
 
 const MAX_MESSAGE_LENGTH = 8000;
 const BOTTOM_DISTANCE = 60;
+const TASKS_LINK = '/ai?tab=tasks';
 const ACTIVE_STATUSES = ['queued', 'running'];
 const STEP_ICONS = {
   pending: <IconCircle size={16} color="var(--mantine-color-dimmed)" aria-label="Pending" />,
@@ -89,14 +91,14 @@ function Progress({ progress, onOpenTasks }) {
   );
 }
 
-function Reply({ bot, message, isStopping, onOpenTasks }) {
+function Reply({ bot, message, isStopping, onOpenLink }) {
   const { status, content, error, progress } = message;
   return (
     <Group gap="xs" wrap="nowrap" align="start">
       <BotAvatar bot={bot} size={32} />
       {/* Matches the first line of text to the middle of the picture. */}
       <Stack gap="xs" flex={1} miw={0} pt={6}>
-        {progress && <Progress progress={progress} onOpenTasks={onOpenTasks} />}
+        {progress && <Progress progress={progress} onOpenTasks={() => onOpenLink(TASKS_LINK)} />}
         {isActive(message) && (
           <Group gap="xs">
             <Loader size={14} type="dots" />
@@ -105,7 +107,11 @@ function Reply({ bot, message, isStopping, onOpenTasks }) {
             </Text>
           </Group>
         )}
-        {content && <Text size="sm" className="chat-text">{content}</Text>}
+        {content && (
+          <Text size="sm" component="div" className="chat-text">
+            <TextWithLinks onOpen={onOpenLink}>{content}</TextWithLinks>
+          </Text>
+        )}
         {status === 'failed' && !content && <Text size="sm" c="red">{error}</Text>}
         {status === 'interrupted' && (
           <Text size="sm" c="orange">Hellbot restarted before it finished. Part of the work may be done.</Text>
@@ -317,7 +323,7 @@ function Composer({ inputRef, chatId, attachments, activeMessage, isStopping, on
   );
 }
 
-export default function ChatSidebar({ bot, opened, onClose, onOpenTasks }) {
+export default function ChatSidebar({ bot, opened, onClose, onOpenLink }) {
   const [chatId, setChatId] = useState(null);
   const [isListOpened, setIsListOpened] = useState(false);
   const [stoppingId, setStoppingId] = useState(null);
@@ -430,7 +436,7 @@ export default function ChatSidebar({ bot, opened, onClose, onOpenTasks }) {
                   bot={bot}
                   message={message}
                   isStopping={message.id === stoppingId}
-                  onOpenTasks={onOpenTasks}
+                  onOpenLink={onOpenLink}
                 />
               )
             )}

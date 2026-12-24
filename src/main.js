@@ -52,7 +52,12 @@ async function start() {
   Object.values(listeners).forEach((listener) => listener(client));
   stopJobs = startJobs(client, runtime);
   closeIpc = await startBotIpc(runtime, () => client.isReady(), () => stopJobs?.getStatus() || [], {
-    startReply: (id, onChange) => dashboardChat.startReply(id, { client, onChange }),
+    startReply: (id, onChange) =>
+      dashboardChat.startReply(id, {
+        client,
+        onChange,
+        getJobStatus: () => stopJobs?.getStatus() || [],
+      }),
     stopReply: dashboardChat.stopReply,
   });
   // Only after the socket is ours, because another running bot may still be answering.

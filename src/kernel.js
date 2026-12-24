@@ -56,6 +56,18 @@ function startJobs(client, runtime) {
           running.add(feature);
           const runId = randomUUID();
           const startedAt = Date.now();
+          // The outcome is stored as log context, so past runs can be listed after a restart.
+          const logRun = (outcome, write) =>
+            withLogContext(
+              {
+                component: 'jobs',
+                command: feature,
+                jobRunId: runId,
+                durationMs: Date.now() - startedAt,
+                ...outcome,
+              },
+              write
+            );
           const state = jobStates.get(feature) || {};
           state.lastStartedAt = new Date(startedAt).toISOString();
           state.lastOutcome = 'running';
@@ -67,22 +79,27 @@ function startJobs(client, runtime) {
             );
             state.lastOutcome = result?.failedGuildIds?.length ? 'partial' : 'success';
             state.failedGuildCount = result?.failedGuildIds?.length || 0;
-            if (result?.failedGuildIds?.length) {
-              withLogContext({ component: 'jobs', command: feature, jobRunId: runId }, () => {
-                console.error('Scheduled job completed with delivery failures', {
-                  feature,
-                  runId,
-                  durationMs: Date.now() - startedAt,
-                  attemptedGuilds: result.attemptedGuilds,
-                  failedGuildCount: result.failedGuildIds.length,
-                  failedGuildIds: result.failedGuildIds,
-                });
+            const counts = {
+              attemptedGuilds: result?.attemptedGuilds ?? null,
+              failedGuildCount: state.failedGuildCount,
+            };
+            logRun({ outcome: state.lastOutcome, ...counts }, () => {
+              if (!state.failedGuildCount) {
+                console.info('Scheduled job completed', { feature, runId, ...counts });
+                return;
+              }
+              console.error('Scheduled job completed with delivery failures', {
+                feature,
+                runId,
+                durationMs: Date.now() - startedAt,
+                ...counts,
+                failedGuildIds: result.failedGuildIds,
               });
-            }
+            });
           } catch (error) {
             state.lastOutcome = 'error';
             state.failedGuildCount = null;
-            withLogContext({ component: 'jobs', command: feature, jobRunId: runId }, () => {
+            logRun({ outcome: 'error' }, () => {
               console.error('Scheduled job failed', {
                 feature,
                 runId,

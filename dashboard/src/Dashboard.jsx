@@ -18,6 +18,7 @@ import { useLocalStorage } from '@mantine/hooks';
 import { api } from './api';
 import ChatBubble from './ChatBubble';
 import LazyContent from './LazyContent';
+import { findPage } from './settingLinks';
 import { useResource } from './useResource';
 import SidebarNavigation, { pages } from './SidebarNavigation';
 
@@ -114,9 +115,9 @@ export default function Dashboard() {
     flushSync(() => setChatOpened(false));
     chatButton.current?.focus({ preventScroll: true });
   }
-  function openAgentTasks() {
-    if (page !== 'ai' && !leave()) return;
-    routerNavigate(`/${pages.ai.slug}?tab=tasks`);
+  function openChatLink(path) {
+    if (findPage(path) !== page && !leave()) return;
+    routerNavigate(path);
     if (window.matchMedia('(max-width: 74.99em)').matches) closeChat();
   }
   const current = pages[page];
@@ -258,7 +259,7 @@ export default function Dashboard() {
               bot={selected}
               opened={chatOpened}
               onClose={closeChat}
-              onOpenTasks={openAgentTasks}
+              onOpenLink={openChatLink}
             />
           </LazyContent>
         )}

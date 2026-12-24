@@ -28,6 +28,7 @@ import {
 } from '@tabler/icons-react';
 import { api, dateLabel, mergeApplication } from '../api';
 import { ApplyStatus, ResourceState } from '../components';
+import { useLinkTarget } from '../settingLinks';
 import { useResource } from '../useResource';
 
 const PROVIDERS = {
@@ -83,16 +84,23 @@ export default function SecretsPage({ profile, onDirty, onBusy }) {
   useEffect(() => {
     onBusy(busy);
   }, [busy, onBusy]);
+  function openNew(newProvider) {
+    setError(null);
+    setEditor({});
+    setProvider(newProvider || '');
+    setLabel('');
+    setValue('');
+  }
+  useLinkTarget('add', Boolean(catalog.data) && !busy, (value) => {
+    if (providers.some((item) => item.value === value)) openNew(value);
+  });
   async function open(item, group) {
     if (busy) return;
-    setError(null);
     if (!item?.id) {
-      setEditor({});
-      setProvider(providers.find((entry) => entry.group === group)?.value || '');
-      setLabel('');
-      setValue('');
+      openNew(providers.find((entry) => entry.group === group)?.value);
       return;
     }
+    setError(null);
     setBusy(true);
     try {
       const { secret } = await api(`/secrets/${item.id}/edit`, { method: 'POST', body: {} });

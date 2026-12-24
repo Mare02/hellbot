@@ -6,6 +6,7 @@ const { createSecretStore } = require('../../services/config/secrets');
 const { createGuildStore } = require('../../services/config/guilds');
 const { createAiUsageStore } = require('../../services/aiUsage/store');
 const { fetchBotGuilds } = require('../../services/discord/guilds');
+const { getGuildFeatures } = require('../../services/guildFeatures');
 const { createLegacyConfig } = require('../../services/config/legacyConfig');
 const { notifyBots, requestBot } = require('../../services/ipc');
 const { readLogs, withLogContext } = require('../../services/logging');
@@ -36,24 +37,6 @@ async function fetchBotProfile() {
 
 function queryFilters(query) {
   return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== ''));
-}
-
-function getGuildFeatures(config, profile, guildId) {
-  const roleRequestGuildId = profile === 'dev' ? config.testingServerId : config.homeServerId;
-  const guildFeatures = {
-    mentionReplies: () => true,
-    randomReplies: () => guildId === config.homeServerId,
-    roleRequests: () => guildId === roleRequestGuildId,
-    verification: () => guildId === config.homeServerId,
-    ticketReplies: () => profile !== 'dev' && guildId === config.homeServerId,
-    dailyQuotes: () => guildId !== config.testingServerId,
-    futureNews: () => guildId !== config.testingServerId,
-    presenceRotation: () => true,
-  };
-
-  return Object.entries(config.features)
-    .filter(([feature, enabled]) => enabled && guildFeatures[feature]?.())
-    .map(([feature]) => feature);
 }
 
 function createApi(database, port, { liveChats, onSecretsChanged = () => {} }) {

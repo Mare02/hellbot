@@ -7,6 +7,8 @@ const { createAiUsageStore } = require('../aiUsage/store');
 const { createAgentTaskStore } = require('../agent/taskStore');
 const { createGuildActivityStore } = require('../guildActivityStore');
 const { createChatStore } = require('../dashboardChat/store');
+const { readRelease } = require('../deployments/release');
+const { readLogs, summarizeLogs } = require('../logging');
 
 let runtime;
 
@@ -72,6 +74,12 @@ function initializeRuntimeConfig() {
       }),
       guildActivity: createGuildActivityStore(database),
       chats: createChatStore(database),
+      configs: store,
+      logs: {
+        read: (source, filters) => readLogs(source, filters, database),
+        summarize: (source, filters) => summarizeLogs(source, filters, database),
+      },
+      release: () => readRelease(database, profile),
       get snapshot() {
         return state.config;
       },

@@ -6,6 +6,7 @@ dashboard. Import is still explicit. See [local dashboard operation](dashboard.m
 
 ## Profile configuration
 
+`src/data/configFields.json` holds the label, description and dashboard tab of each setting.
 `src/services/config/schema.js` validates the complete non-secret JSON document
 for each profile. Every object rejects unknown fields. The stored shape is:
 

@@ -1,0 +1,202 @@
+{
+  "commandsPrefix": {
+    "tab": "appearance",
+    "label": "Command prefix",
+    "allowed": "1 to 32 characters without spaces"
+  },
+  "embedColor": {
+    "tab": "appearance",
+    "label": "Embed color",
+    "allowed": "hex color, for example #fc9803"
+  },
+  "behavior.characterPrompt": {
+    "tab": "character",
+    "label": "Character prompt",
+    "description": "Describe how Hellbot should sound and behave. Task, safety, and tool instructions remain managed by the bot.",
+    "allowed": "up to 8000 characters"
+  },
+  "homeServerId": {
+    "tab": "discord",
+    "label": "Home guild ID",
+    "details": "The server Hellbot manages and verifies members in when it runs in production."
+  },
+  "testingServerId": {
+    "tab": "discord",
+    "label": "Testing guild ID",
+    "details": "The server Hellbot manages in development. Daily quotes and future news are never posted there."
+  },
+  "logChannelId": {
+    "tab": "discord",
+    "label": "Log channel ID",
+    "description": "Reserved setting; no current bot feature publishes to this channel."
+  },
+  "verifyChannelId": {
+    "tab": "discord",
+    "label": "Verification channel ID"
+  },
+  "generalChannelId": {
+    "tab": "discord",
+    "label": "General channel ID",
+    "details": "Scheduled posts do not use this ID; they go to the first text channel whose name starts with \"general\"."
+  },
+  "hellbotUpdatesChannelId": {
+    "tab": "discord",
+    "label": "Hellbot updates channel ID",
+    "details": "Receives the announcement after a new version is deployed."
+  },
+  "masterCreationsChannelId": {
+    "tab": "discord",
+    "label": "Master creations channel ID"
+  },
+  "uniqueCreationsChannelId": {
+    "tab": "discord",
+    "label": "Unique creations channel ID"
+  },
+  "masterPhotosChannelId": {
+    "tab": "discord",
+    "label": "Master photos channel ID"
+  },
+  "verificationLogsChannelId": {
+    "tab": "discord",
+    "label": "Verification logs channel ID"
+  },
+  "minecraftCategoryId": {
+    "tab": "discord",
+    "label": "Minecraft category ID",
+    "details": "Channels in this category are not treated as tickets."
+  },
+  "staffMemberRoleId": {
+    "tab": "discord",
+    "label": "Staff notification role ID",
+    "description": "Used for staff notifications only. Command permissions use the member’s effective Discord permissions."
+  },
+  "verifiedRoleId": {
+    "tab": "discord",
+    "label": "Verified role ID",
+    "details": "The role members receive from the verify command."
+  },
+  "roleRequests.requestChannelId": {
+    "tab": "workflows",
+    "label": "Request channel ID"
+  },
+  "roleRequests.reviewChannelId": {
+    "tab": "workflows",
+    "label": "Review channel ID"
+  },
+  "roleRequests.anchorRoleId": {
+    "tab": "workflows",
+    "label": "Anchor role ID",
+    "description": "Required for production role requests. Not used in development."
+  },
+  "features.mentionReplies": {
+    "tab": "features",
+    "label": "Mention replies",
+    "description": "Reply when someone mentions the bot."
+  },
+  "features.ownerDirectMessages": {
+    "tab": "features",
+    "label": "Owner direct messages",
+    "description": "Let the bot owner chat and manage the server in direct messages."
+  },
+  "features.randomReplies": {
+    "tab": "features",
+    "label": "Random replies",
+    "description": "Occasionally join conversations without a mention.",
+    "details": "Applies to channels whose name starts with \"general\" in the home server."
+  },
+  "features.roleRequests": {
+    "tab": "features",
+    "label": "Role requests",
+    "description": "Allow members to request supported roles."
+  },
+  "features.verification": {
+    "tab": "features",
+    "label": "Verification",
+    "description": "Handle the Hellbot verification workflow."
+  },
+  "features.ticketReplies": {
+    "tab": "features",
+    "label": "Ticket replies",
+    "description": "Enable Hellbot replies inside ticket conversations."
+  },
+  "features.dailyQuotes": {
+    "tab": "jobs",
+    "label": "Daily quotes",
+    "description": "Publish a quote on the configured schedule."
+  },
+  "features.futureNews": {
+    "tab": "jobs",
+    "label": "Future news",
+    "description": "Publish generated future news on the configured schedule."
+  },
+  "features.presenceRotation": {
+    "tab": "jobs",
+    "label": "Presence rotation",
+    "description": "Periodically change the bot presence."
+  },
+  "behavior.randomReplyProbability": {
+    "tab": "features",
+    "label": "Random reply probability",
+    "description": "0 disables random selection; 1 replies to every eligible message."
+  },
+  "behavior.dailyQuoteSchedule": {
+    "tab": "jobs",
+    "label": "Daily quote schedule",
+    "description": "Cron format, for example: 0 8 * * *",
+    "allowed": "cron schedule in the bot server's timezone"
+  },
+  "behavior.futureNewsSchedule": {
+    "tab": "jobs",
+    "label": "Future news schedule",
+    "description": "Cron format, for example: 0 18 * * *",
+    "allowed": "cron schedule in the bot server's timezone"
+  },
+  "behavior.presenceRotationMinutes": {
+    "tab": "jobs",
+    "label": "Presence rotation interval",
+    "details": "In minutes."
+  },
+  "guildToolUserIds": {
+    "tab": "access",
+    "label": "Guild management access",
+    "description": "Discord user IDs allowed to use Hellbot's guild management tools in this profile. The bot owner always keeps access."
+  },
+  "disabledGuildIds": {
+    "tab": "access",
+    "label": "Disabled guilds",
+    "details": "Servers where Hellbot ignores commands and messages and does not post."
+  },
+  "ai.provider": {
+    "tab": "ai",
+    "label": "AI provider",
+    "details": "Used for all text replies and image analysis. Image generation always uses EdenAI."
+  },
+  "ai.models.groq.text": {
+    "tab": "ai",
+    "label": "Text model"
+  },
+  "ai.models.groq.vision": {
+    "tab": "ai",
+    "label": "Vision model",
+    "details": "Used when a message has images."
+  },
+  "ai.models.google.text": {
+    "tab": "ai",
+    "label": "Text model"
+  },
+  "ai.models.google.vision": {
+    "tab": "ai",
+    "label": "Vision model",
+    "details": "Used when a message has images."
+  },
+  "ai.customProviders": {
+    "tab": "ai",
+    "label": "Add AI provider",
+    "details": "Adds an OpenAI-compatible provider with its URL and model."
+  },
+  "ai.tools": {
+    "tab": "ai",
+    "label": "AI tools",
+    "details": "Switches for each tool the AI can call."
+  }
+}

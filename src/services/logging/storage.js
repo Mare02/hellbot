@@ -55,7 +55,7 @@ function createWriter(profile, database) {
   return write;
 }
 
-function readEntries(database, profile, filters) {
+function buildQuery(profile, filters) {
   assertProfile(profile);
   const conditions = ['profile = @profile', 'timestamp >= @cutoff'];
   const params = { profile, cutoff: new Date(Date.now() - RETENTION_MS).toISOString() };
@@ -75,7 +75,11 @@ function readEntries(database, profile, filters) {
     conditions.push('instr(search_text, @search) > 0');
     params.search = filters.search;
   }
-  const where = conditions.join(' AND ');
+  return { where: conditions.join(' AND '), params };
+}
+
+function readEntries(database, profile, filters) {
+  const { where, params } = buildQuery(profile, filters);
   const connection = database || initializeDatabase();
   try {
     return connection.transaction(() => {
@@ -97,4 +101,11 @@ function readEntries(database, profile, filters) {
   }
 }
 
-module.exports = { assertProfile, createWriter, readEntries };
+function countEntries(database, profile, filters) {
+  const { where, params } = buildQuery(profile, filters);
+  return database.prepare(`SELECT level, component, command, COUNT(*) AS count
+    FROM application_logs WHERE ${where}
+    GROUP BY level, component, command ORDER BY count DESC`).all(params);
+}
+
+module.exports = { assertProfile, createWriter, readEntries, countEntries };

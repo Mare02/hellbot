@@ -64,7 +64,7 @@ export default function GuildsSection({ disabledGuildIds = [], onToggleGuild }) 
   }
 
   return (
-    <Stack gap="lg">
+    <Stack gap="lg" data-setting="disabledGuildIds">
       <Group justify="space-between" align="center">
         <Text size="xs" c="dimmed">
           {resource.data?.syncedAt
