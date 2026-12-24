@@ -1,0 +1,57 @@
+{
+  "overview": {
+    "slug": "overview",
+    "title": "Overview",
+    "description": "Status and saved settings for the selected bot."
+  },
+  "ai": {
+    "slug": "ai",
+    "title": "AI",
+    "description": "Manage and monitor the AI side of your bot.",
+    "tabs": {
+      "settings": "Settings",
+      "usage": "Usage",
+      "logs": "API logs",
+      "tasks": "Agent tasks"
+    }
+  },
+  "settings": {
+    "slug": "bot-settings",
+    "title": "Bot settings",
+    "description": "Configure Hellbot behavior, Discord setup, scheduled jobs and guilds access.",
+    "tabs": {
+      "appearance": "Appearance",
+      "character": "Character",
+      "discord": "Discord setup",
+      "workflows": "Workflows",
+      "features": "Features",
+      "jobs": "Scheduled jobs",
+      "access": "Guilds access"
+    }
+  },
+  "logs": {
+    "slug": "errors-logs",
+    "title": "Logs",
+    "description": "Inspect recent events and errors for this bot."
+  },
+  "keys": {
+    "slug": "api-keys",
+    "title": "API keys",
+    "description": "AI and integration credentials used by this bot."
+  },
+  "activity": {
+    "slug": "activity-log",
+    "title": "Activity log",
+    "description": "A history of changes made through this dashboard instance."
+  },
+  "code": {
+    "slug": "code-updates",
+    "title": "Code updates",
+    "description": "Development activity and recent commits in this project."
+  },
+  "deploys": {
+    "slug": "deploys",
+    "title": "Deploys",
+    "description": "Production releases, workflow progress and deployment logs."
+  }
+}

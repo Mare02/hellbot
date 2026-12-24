@@ -1,16 +1,21 @@
 import { Anchor } from '@mantine/core';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { pages } from './SidebarNavigation';
+import dashboardPages from '../../src/data/dashboardPages.json';
 
 const LINK = /\[([^\]\n]+)\]\((\/[^\s)]*)\)/g;
 const HIGHLIGHT_MS = 2500;
 
-// Returns the page for a path inside the dashboard, or null. A path such as //example.com leaves it.
+// Returns the page for a path inside the dashboard, or null when the page or its tab does not
+// exist. A path such as //example.com leaves the dashboard.
 export function findPage(path) {
-  const { origin, pathname } = new URL(path, window.location.origin);
+  const { origin, pathname, searchParams } = new URL(path, window.location.origin);
   if (origin !== window.location.origin) return null;
-  return Object.keys(pages).find((key) => `/${pages[key].slug}` === pathname) || null;
+  const entry = Object.entries(dashboardPages).find(([, { slug }]) => `/${slug}` === pathname);
+  if (!entry) return null;
+  const [key, { tabs = {} }] = entry;
+  const tab = searchParams.get('tab');
+  return tab === null || Object.hasOwn(tabs, tab) ? key : null;
 }
 
 function isDashboardLink(path) {

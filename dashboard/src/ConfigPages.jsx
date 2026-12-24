@@ -15,6 +15,7 @@ import { notifications } from '@mantine/notifications';
 import { useSearchParams } from 'react-router-dom';
 
 import { IconCheck, IconDeviceFloppy, IconRotate } from '@tabler/icons-react';
+import dashboardPages from '../../src/data/dashboardPages.json';
 import { api, changedFields } from './api';
 import { ResourceState } from './components';
 import { useResource } from './useResource';
@@ -23,15 +24,8 @@ import LazyContent from './LazyContent';
 import { useSettingLink } from './settingLinks';
 import './ConfigPages.css';
 
-const botSettingsSections = [
-  { id: 'appearance', label: 'Appearance' },
-  { id: 'character', label: 'Character' },
-  { id: 'discord', label: 'Discord setup' },
-  { id: 'workflows', label: 'Workflows' },
-  { id: 'features', label: 'Features' },
-  { id: 'jobs', label: 'Scheduled jobs' },
-  { id: 'access', label: 'Guilds access' },
-];
+const listTabs = ({ tabs }) => Object.entries(tabs).map(([id, label]) => ({ id, label }));
+const botSettingsSections = listTabs(dashboardPages.settings);
 
 function sectionHasChanges(section, changes) {
   if (section === 'appearance') return 'commandsPrefix' in changes || 'embedColor' in changes;
@@ -64,12 +58,16 @@ function sectionHasChanges(section, changes) {
   return 'disabledGuildIds' in changes || 'guildToolUserIds' in changes;
 }
 
-const aiSections = [
-  { id: 'settings', label: 'Settings' },
-  { id: 'usage', label: 'Usage', component: lazy(() => import('./AiUsageSection')) },
-  { id: 'logs', label: 'API logs', component: lazy(() => import('./pages/ApiLogsPage')) },
-  { id: 'tasks', label: 'Agent tasks', component: lazy(() => import('./pages/AgentTasksPage')) },
-];
+// The settings tab shows the form of this page.
+const aiTabComponents = {
+  usage: lazy(() => import('./AiUsageSection')),
+  logs: lazy(() => import('./pages/ApiLogsPage')),
+  tasks: lazy(() => import('./pages/AgentTasksPage')),
+};
+const aiSections = listTabs(dashboardPages.ai).map((tab) => ({
+  ...tab,
+  component: aiTabComponents[tab.id],
+}));
 
 export default function ConfigPage({ profile, page, onDirty, onBusy }) {
   const [searchParams, setSearchParams] = useSearchParams();

@@ -24,61 +24,18 @@ import {
   IconTerminal2,
   IconX,
 } from '@tabler/icons-react';
+import dashboardPages from '../../src/data/dashboardPages.json';
 import AppSettingsModal from './AppSettingsModal.jsx';
 
 export const pages = {
-  overview: {
-    slug: 'overview',
-    title: 'Overview',
-    description: 'Status and saved settings for the selected bot.',
-    icon: IconLayoutDashboard,
-  },
-  ai: {
-    slug: 'ai',
-    title: 'AI',
-    description: 'Manage and monitor the AI side of your bot.',
-    icon: IconBrain,
-  },
-  settings: {
-    slug: 'bot-settings',
-    title: 'Bot settings',
-    description: 'Configure Hellbot behavior, Discord setup, scheduled jobs and guilds access.',
-    icon: IconAdjustments,
-  },
-  logs: {
-    slug: 'errors-logs',
-    title: 'Logs',
-    description: 'Inspect recent events and errors for this bot.',
-    icon: IconTerminal2,
-  },
-  keys: {
-    slug: 'api-keys',
-    title: 'API keys',
-    description: 'AI and integration credentials used by this bot.',
-    icon: IconKey,
-    shared: true,
-  },
-  activity: {
-    slug: 'activity-log',
-    title: 'Activity log',
-    description: 'A history of changes made through this dashboard instance.',
-    icon: IconHistory,
-    shared: true,
-  },
-  code: {
-    slug: 'code-updates',
-    title: 'Code updates',
-    description: 'Development activity and recent commits in this project.',
-    icon: IconGitCommit,
-    shared: true,
-  },
-  deploys: {
-    slug: 'deploys',
-    title: 'Deploys',
-    description: 'Production releases, workflow progress and deployment logs.',
-    icon: IconRocket,
-    shared: true,
-  },
+  overview: { ...dashboardPages.overview, icon: IconLayoutDashboard },
+  ai: { ...dashboardPages.ai, icon: IconBrain },
+  settings: { ...dashboardPages.settings, icon: IconAdjustments },
+  logs: { ...dashboardPages.logs, icon: IconTerminal2 },
+  keys: { ...dashboardPages.keys, icon: IconKey, shared: true },
+  activity: { ...dashboardPages.activity, icon: IconHistory, shared: true },
+  code: { ...dashboardPages.code, icon: IconGitCommit, shared: true },
+  deploys: { ...dashboardPages.deploys, icon: IconRocket, shared: true },
 };
 
 export default function SidebarNavigation({
