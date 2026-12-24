@@ -46,15 +46,15 @@
   },
   "masterCreationsChannelId": {
     "tab": "discord",
-    "label": "Master creations channel ID"
+    "label": "SFS master creations channel ID"
   },
   "uniqueCreationsChannelId": {
     "tab": "discord",
-    "label": "Unique creations channel ID"
+    "label": "SFS unique creations channel ID"
   },
   "masterPhotosChannelId": {
     "tab": "discord",
-    "label": "Master photos channel ID"
+    "label": "Best photographs channel ID"
   },
   "verificationLogsChannelId": {
     "tab": "discord",

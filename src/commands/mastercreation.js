@@ -4,7 +4,7 @@ const { forwardAttachmentsToChannel } = require('../utils/helpers');
 
 module.exports = {
   name: 'mastercreation',
-  description: 'Displays an SFS design in the Master Creations channel.',
+  description: 'Displays an SFS design in the sfs-master-creations channel.',
   perm: PermissionFlagsBits.Administrator,
   async execute(message, args) {
     await forwardAttachmentsToChannel(message, args, config.masterCreationsChannelId, 'design');

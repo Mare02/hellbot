@@ -5,7 +5,7 @@ const { OWNER, hasPermission } = require('../utils/permissions');
 const PREFIX_USAGE = {
   deletemsg: ' <count>',
   dm: ' <user-id> <message>',
-  masterphoto: ' [caption] (reply to a message with an attachment)',
+  bestphoto: ' [caption] (reply to a message with an attachment)',
   syslog: ' <message>',
   uniquecreation: ' [caption] (reply to a message with an attachment)',
 };
