@@ -66,7 +66,7 @@ Tool definitions, tool descriptions, JSON response schemas, and per-message cont
 | --- | --- | --- |
 | `GROQ_API_KEY` | Shared; `services/AIservice.js` constructs a Groq client lazily | Shared encrypted `secrets` row with provider `groq`. |
 | `GEMINI_API_KEY_1`, additional numbered keys; `GEMINI_API_KEY` fallback | Shared; explicit importer preserves ordering; `services/geminiCompletion.js` uses runtime key rotation | Multiple shared encrypted rows with provider `google`; preserve numeric order and existing fallback rules during import. |
-| `EDENAI_API_KEY` | Shared; image generation in `services/AIservice.js` | Shared encrypted row with provider `edenai`. |
+| `CLOUDFLARE_API_TOKEN` | Shared; image generation in `services/imageGeneration.js` | Shared encrypted row with provider `cloudflare`. |
 | `NEWS_API_KEY` | Shared by services in one installation; latest-news command | Encrypted provider `newsapi`; live update for the active bot. |
 | `EXCHANGE_RATE_API_KEY` | Shared by services in one installation; exchange-rate AI tool | Encrypted provider `exchangerate`; live update for the active bot. |
 | `NINJA_API_KEY` | Shared by services in one installation; daily quote job | Encrypted provider `apininjas`; live update for the active bot. |
@@ -102,6 +102,7 @@ missing fields using existing constants without overwriting profile values.
 | `bot.name`, `bot.description`, `bot.version`, `bot.inviteLink` | Code-owned bot metadata and derived URL. Used by info/help, prompts, and update notices. |
 | `discordMsgLengthLimit` | Discord/platform constant, not an editable application setting. |
 | `HELLBOT_MEMORY_DIR`, `HELLBOT_DATABASE_PATH`, `DASHBOARD_PORT` | Startup storage/listener settings. Remain process environment values. |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account that owns the API token; `services/imageGeneration.js`. Remains a process environment value. |
 | Future database encryption key | Shared process environment secret, added with task 4. Never persisted alongside the encrypted values. |
 
 ### Implemented feature settings

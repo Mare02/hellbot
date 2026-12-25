@@ -1,6 +1,6 @@
 const { useImageGen } = require('../services/AIservice');
-const { validateUserPromptInput } = require('../utils/helpers');
-const { reply } = require('../utils/helpers');
+const { validateUserPromptInput, reply } = require('../utils/helpers');
+const { splitDiscordContent } = require('../utils/discordMessages');
 const messages = require('../utils/messages');
 
 module.exports = {
@@ -20,34 +20,25 @@ module.exports = {
         await interaction.deferReply();
       }
 
-      let userInput;
-      if (args) {
-        userInput = args.join(' ');
-      } else {
-        userInput = interaction.options.getString('prompt');
-      }
-
-      if (!userInput || !userInput.length) {
+      const userInput = args ? args.join(' ') : interaction.options.getString('prompt');
+      if (!userInput) {
         return await reply(interaction, args, messages.inputError.noPrompt);
-      };
-
-      let prompt = validateUserPromptInput(userInput, interaction.channel);
-
-      const imageUrl = await useImageGen(prompt);
-
-      let userId;
-      if (args) {
-        userId = interaction.author.id;
-      } else {
-        userId = interaction.user.id;
       }
-      const result = `<@${userId}> ${prompt} \n [open image](${imageUrl})`;
 
-      await reply(interaction, args, result);
-    }
-    catch (error) {
-      console.error(error.message);
-      interaction.reply(error.message);
+      const prompt = validateUserPromptInput(userInput, interaction.channel);
+      const image = await useImageGen(prompt);
+
+      const userId = args ? interaction.author.id : interaction.user.id;
+      const [content] = splitDiscordContent(`<@${userId}> ${prompt}`);
+      await reply(interaction, args, {
+        content,
+        files: [{ attachment: image, name: 'image.jpg' }],
+      });
+    } catch (error) {
+      console.error('Image generation failed:', error);
+      await reply(interaction, args, error.message).catch((replyError) => {
+        console.error('Image generation error could not be sent:', replyError);
+      });
     }
   },
 };

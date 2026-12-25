@@ -2,10 +2,10 @@ module.exports = [
   { id: 'groq', label: 'Groq', group: 'AI providers', envPrefix: 'GROQ_API_KEY' },
   { id: 'google', label: 'Google', group: 'AI providers', envPrefix: 'GEMINI_API_KEY' },
   {
-    id: 'edenai',
-    label: 'EdenAI · image generation',
+    id: 'cloudflare',
+    label: 'Cloudflare · image generation',
     group: 'AI providers',
-    envPrefix: 'EDENAI_API_KEY',
+    envPrefix: 'CLOUDFLARE_API_TOKEN',
   },
   { id: 'newsapi', label: 'NewsAPI', group: 'Integrations', envPrefix: 'NEWS_API_KEY' },
   {

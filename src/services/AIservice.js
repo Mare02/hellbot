@@ -11,8 +11,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const { toolSupportPrompt, currentDatePrompt } = require('../utils/aiPrompts');
 const { randomUUID } = require('node:crypto');
 const { createTrackedFetch, withAiCallContext } = require('./aiUsage/tracking');
-
-const imageFetch = createTrackedFetch({ provider: 'edenai', operation: 'image.generation' });
+const { generateImage } = require('./imageGeneration');
 
 let groq = null;
 let groqKey;
@@ -384,30 +383,5 @@ module.exports = {
     });
   },
 
-  useImageGen: async (userPrompt, { apiKey } = {}) => {
-    const prompt = validatePrompt(userPrompt);
-    const provider = 'amazon/titan-image-generator-v1_standard';
-    const response = await imageFetch(
-      'https://api.edenai.run/v2/image/generation',
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey || initializeRuntimeConfig().nextKey('edenai')}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ providers: provider, text: prompt, resolution: '512x512' }),
-        signal: AbortSignal.timeout(60000),
-      },
-      { model: provider }
-    );
-    if (!response.ok) {
-      throw new Error(messages.errorState.apiError);
-    }
-    const data = await response.json();
-    const imageUrl = data[provider]?.items?.[0]?.image_resource_url;
-    if (!imageUrl) {
-      throw new Error(messages.emptyState.noResponseAI);
-    }
-    return imageUrl;
-  },
+  useImageGen: async (userPrompt, options) => generateImage(validatePrompt(userPrompt), options),
 };

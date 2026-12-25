@@ -129,7 +129,10 @@ stored.
 The transport captures at most 1 MiB of each response before returning it to the
 existing provider client. Larger responses keep a marked preview; the original
 response is still available to the client. If a response cannot be captured or
-does not include usage, its unavailable token counts are not estimated.
+does not include usage, its unavailable token counts are not estimated. The body of a
+successful image generation is not stored, only the marker `[Response body omitted]`.
+An image prompt refused by the provider's content filter counts as a successful call,
+because the provider answered it.
 
 The active profile API exposes `GET /profiles/:env/ai-usage` for totals and daily
 UTC series, `GET /profiles/:env/ai-calls` for paginated metadata and

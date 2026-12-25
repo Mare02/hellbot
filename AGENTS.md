@@ -4,7 +4,7 @@
 
 Hellbot is a Discord bot built with Node.js and Discord.js v14 (CommonJS). It includes:
 
-- AI replies and tools (Groq, Google Gemini, custom providers; EdenAI for image generation)
+- AI replies and tools (Groq, Google Gemini, custom providers; Cloudflare Workers AI for image generation)
 - Moderation, role requests, tickets and entertainment commands
 - Scheduled jobs (daily quote, future news, presence rotation, update announcements)
 - Per-guild AI memory stored as Markdown files
@@ -167,9 +167,9 @@ module.exports = {
 - Server tools take the server from the `guild` option, never from `channel.guild`, because direct messages have no server
 
 ### Image Generation
-- Use `AIservice.useImageGen()` for image creation (EdenAI)
+- Use `AIservice.useImageGen()` for image creation (Cloudflare Workers AI, `src/services/imageGeneration.js`). It returns the image as a buffer; send it as an attachment
+- `CLOUDFLARE_ACCOUNT_ID` stays in the environment; the API token is a shared secret with provider `cloudflare`
 - Handle API failures gracefully
-- Validate image URLs before sending to Discord
 
 
 ## Development Workflow

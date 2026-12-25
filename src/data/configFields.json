@@ -170,7 +170,7 @@
   "ai.provider": {
     "tab": "ai",
     "label": "AI provider",
-    "details": "Used for all text replies and image analysis. Image generation always uses EdenAI."
+    "details": "Used for all text replies and image analysis. Image generation always uses Cloudflare Workers AI."
   },
   "ai.models.groq.text": {
     "tab": "ai",

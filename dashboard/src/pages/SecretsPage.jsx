@@ -34,7 +34,7 @@ import { useResource } from '../useResource';
 const PROVIDERS = {
   groq: { label: 'Groq', group: 'AI providers' },
   google: { label: 'Google', group: 'AI providers' },
-  edenai: { label: 'EdenAI · image generation', group: 'AI providers' },
+  cloudflare: { label: 'Cloudflare · image generation', group: 'AI providers' },
   newsapi: { label: 'NewsAPI', group: 'Integrations' },
   exchangerate: { label: 'ExchangeRate-API', group: 'Integrations' },
   apininjas: { label: 'API Ninjas', group: 'Integrations' },
@@ -155,11 +155,11 @@ export default function SecretsPage({ profile, onDirty, onBusy }) {
   }
   async function testConnection(item) {
     if (busy) return;
-    const allowGeneration = item.provider === 'edenai';
+    const allowGeneration = item.provider === 'cloudflare';
     if (
       allowGeneration &&
       !window.confirm(
-        'This check generates one 512×512 test image and may use provider credits. Continue?'
+        'This check generates one test image and uses part of the daily free limit. Continue?'
       )
     )
       return;

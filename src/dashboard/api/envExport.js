@@ -17,6 +17,7 @@ const ENV_KEYS = [
   'DASHBOARD_PORT',
   'HELLBOT_DASHBOARD_ORIGIN',
   'HELLBOT_GITHUB_TOKEN',
+  'CLOUDFLARE_ACCOUNT_ID',
 ];
 
 function quoteValue(value) {

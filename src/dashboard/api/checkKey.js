@@ -2,11 +2,11 @@ const { createTrackedFetch, withAiCallContext } = require('../../services/aiUsag
 const { getModelListRequest } = require('../../services/modelList');
 
 async function checkKey({ provider, value }, { allowGeneration, customProvider }) {
-  if (provider === 'edenai' && !allowGeneration) {
+  if (provider === 'cloudflare' && !allowGeneration) {
     return {
       success: false,
       tested: false,
-      message: 'Confirm a test image generation to check this EdenAI key.',
+      message: 'Confirm a test image generation to check this Cloudflare token.',
     };
   }
   if (provider.startsWith('custom_') && !customProvider) {
@@ -17,7 +17,7 @@ async function checkKey({ provider, value }, { allowGeneration, customProvider }
     };
   }
   try {
-    if (provider === 'edenai') {
+    if (provider === 'cloudflare') {
       const { useImageGen } = require('../../services/AIservice');
       await withAiCallContext({ operation: 'connection.check' }, () =>
         useImageGen('A plain white square on a white background.', { apiKey: value })
@@ -25,7 +25,7 @@ async function checkKey({ provider, value }, { allowGeneration, customProvider }
       return {
         success: true,
         tested: true,
-        message: 'EdenAI generated the test image successfully.',
+        message: 'Cloudflare generated the test image successfully.',
       };
     }
     const checks = {
@@ -82,8 +82,8 @@ async function checkKey({ provider, value }, { allowGeneration, customProvider }
       success: false,
       tested: true,
       message:
-        provider === 'edenai'
-          ? 'EdenAI could not generate a test image. Check the key, account credits and provider availability.'
+        provider === 'cloudflare'
+          ? 'Cloudflare could not generate a test image. Check the token, CLOUDFLARE_ACCOUNT_ID and the daily free limit.'
           : 'Provider could not be reached. Key validity was not confirmed.',
     };
   }

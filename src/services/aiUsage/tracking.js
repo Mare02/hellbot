@@ -11,6 +11,7 @@ function withAiCallContext(context, callback) {
 
 function parseBody(body) {
   if (body === undefined || body === null) return null;
+  if (body instanceof FormData) return Object.fromEntries(body);
   if (typeof body !== 'string') return '[Non-text request body]';
   try {
     return JSON.parse(body);
@@ -44,6 +45,12 @@ async function captureResponse(response) {
   } finally {
     reader.releaseLock();
   }
+}
+
+// Reads the whole response without keeping it, so a connection that breaks midway is still noticed.
+async function drainResponse(response) {
+  for await (const chunk of response.body || []) void chunk;
+  return '[Response body omitted]';
 }
 
 function errorDetails(error) {
@@ -106,19 +113,23 @@ function createTrackedFetch(defaults) {
     let body;
     let captureError;
     try {
-      body = await captureResponse(response.clone());
+      // Generated images are too large to store with every call.
+      const readBody = response.ok && context.omitResponseBody ? drainResponse : captureResponse;
+      body = await readBody(response.clone());
     } catch (error) {
       body = { captureError: 'The response body could not be captured.' };
       captureError = errorDetails(error);
     }
+    // A prompt refused by the content filter is a valid answer, not a provider failure.
+    const answered = response.ok || Boolean(context.isPromptRejected?.(body));
     finish({
-      outcome: response.ok && !captureError ? 'success' : 'error',
+      outcome: answered && !captureError ? 'success' : 'error',
       statusCode: response.status,
       responseHeaders: Object.fromEntries(response.headers),
       response: body,
       error:
         captureError ||
-        (response.ok
+        (answered
           ? null
           : {
               name: 'HttpError',

@@ -189,13 +189,21 @@ on Overview to request current health.
 
 ## API keys
 
-Groq, Google Gemini, EdenAI, NewsAPI, ExchangeRate-API and API Ninjas credentials
+Groq, Google Gemini, Cloudflare, NewsAPI, ExchangeRate-API and API Ninjas credentials
 are shared by Hellbot services within this installation, stored encrypted with
 AES-256-GCM, and never included
 in list/save responses or activity history. Add, edit, test and delete keys from
 **API keys**. Edit loads the current key only on demand into a masked input; its
 visibility toggle is controlled by the user. The explicit edit endpoint returns
 the value only to prefill that form.
+
+Image generation also needs `CLOUDFLARE_ACCOUNT_ID`, the Cloudflare account that owns
+the API token. It is not a secret and stays an environment setting; restart Hellbot
+after changing it.
+
+Keys of a provider that Hellbot no longer supports are ignored and listed under
+**Other providers**, where they can be deleted. Versions from before Cloudflare support do
+not start while a Cloudflare key is stored, so delete it before going back to one.
 
 Import existing `.env` credentials without printing their values:
 
@@ -211,8 +219,8 @@ it is removed from the dashboard.
 
 The **Test connection** action makes an authenticated provider request. Groq and
 Google check model-list endpoints; NewsAPI checks one headline, ExchangeRate-API
-checks quota, API Ninjas checks one random quote. EdenAI requires a confirmation
-because its check generates a test image and may use provider credits. These
+checks quota, API Ninjas checks one random quote. Cloudflare requires a confirmation
+because its check generates a test image and uses part of the daily free limit. These
 requests run only when explicitly requested. Weather uses Open-Meteo without a key.
 
 **Copy .env** copies the configured Hellbot process environment variables and

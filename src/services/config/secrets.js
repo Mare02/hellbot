@@ -66,7 +66,6 @@ function createSecretStore(database) {
   function load(id) {
     const row = find.get(idSchema.parse(id));
     if (!row) throw new Error('API key was not found.');
-    providerSchema.parse(row.provider);
     return row;
   }
 
@@ -109,9 +108,10 @@ function createSecretStore(database) {
     readAll() {
       const values = Object.fromEntries(secretProviders.map(({ id }) => [id, []]));
       for (const row of database.prepare('SELECT * FROM secrets ORDER BY id').all()) {
-        const provider = providerSchema.parse(row.provider);
-        values[provider] ||= [];
-        values[provider].push(decryptSecret(row));
+        // Keys of removed providers stay stored until the owner deletes them in the dashboard.
+        if (!providerSchema.safeParse(row.provider).success) continue;
+        values[row.provider] ||= [];
+        values[row.provider].push(decryptSecret(row));
       }
       return values;
     },

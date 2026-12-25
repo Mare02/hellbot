@@ -24,7 +24,7 @@ const FOCUS_PATH = 'ai.tools';
 
 export default function AiToolsSection({ enabledTools, catalog, update, focus }) {
   const [search, setSearch] = useState('');
-  const [openedGroups, setOpenedGroups] = useState(['Chat']);
+  const [openedGroups, setOpenedGroups] = useState([]);
   // A link to one tool shows it by searching for it, because its group may be closed.
   useEffect(() => {
     if (focus?.startsWith(FOCUS_PATH)) setSearch(focus.slice(FOCUS_PATH.length + 1));

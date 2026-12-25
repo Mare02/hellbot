@@ -12,6 +12,9 @@ module.exports = {
   errorState: {
     commandError: 'There was an error executing this command, please contact server staff or owner.',
     apiError: 'There was an error fetching the data.',
+    imageFlagged: 'The image service rejected this prompt. Please try a different one.',
+    imageLimitReached: 'The daily image limit has been reached. Please try again tomorrow.',
+    imageServiceBusy: 'The image service is busy. Please try again in a moment.',
     permissionError: 'There was an error, please check the bot permissions and try again.',
   },
 
