@@ -2,6 +2,7 @@ const currentWeatherTool = require('./weather/getCurrentWeather');
 const forecastTool = require('./weather/getForecast');
 const chatContextTool = require('./getChatContext');
 const exchangeRatesTool = require('./exchangeRates/getExchangeRates');
+const { createImageToolSet } = require('./generateImage');
 const {
   createMemoryToolSet,
   directMessageMemoryPrompt,
@@ -42,6 +43,7 @@ async function createToolSet(channel, options = {}) {
     : { toolDefinitions: [], toolHandlers: {} };
   const guildToolSet = createGuildToolSet(context);
   const botToolSet = createBotToolSet(context);
+  const imageToolSet = createImageToolSet(context);
   const memoryEnabled =
     memoryToolSet.toolDefinitions.some((tool) => tool.function.name === 'search_memory') &&
     isToolEnabled('search_memory') &&
@@ -51,6 +53,7 @@ async function createToolSet(channel, options = {}) {
     forecastTool.definition,
     chatContextTool.definition,
     exchangeRatesTool.definition,
+    ...imageToolSet.toolDefinitions,
     ...botToolSet.toolDefinitions,
     ...guildToolSet.toolDefinitions,
     ...memoryToolSet.toolDefinitions,
@@ -63,6 +66,7 @@ async function createToolSet(channel, options = {}) {
       options.chatContextHandler ||
       chatContextTool.createHandler(channel, { before: options.chatContextBefore }),
     [exchangeRatesTool.definition.function.name]: exchangeRatesTool.handler,
+    ...imageToolSet.toolHandlers,
     ...botToolSet.toolHandlers,
     ...guildToolSet.toolHandlers,
     ...memoryToolSet.toolHandlers,
@@ -81,6 +85,7 @@ async function createToolSet(channel, options = {}) {
     toolDefinitions: enabledDefinitions,
     toolHandlers,
     toolGroups: guildToolSet.toolGroups,
+    defaultReply: imageToolSet.defaultReply,
     memoryPrompt: [
       memoryEnabled && memoryToolsPrompt,
       memoryWritesEnabled && memoryContentPolicyPrompt,

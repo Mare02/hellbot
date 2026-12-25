@@ -49,6 +49,12 @@ module.exports = Object.freeze([
     group: 'Hellbot diagnostics',
   },
   {
+    name: 'generate_image',
+    description:
+      'Generate an image with Cloudflare Workers AI when someone asks for one, and post it in the channel. At most one image per request. It shares the daily free limit with the imagen command and is not available in random replies or the dashboard chat.',
+    group: 'Chat',
+  },
+  {
     name: 'get_chat_context',
     description:
       'Fetch recent messages from the current channel, with text, embeds, and attachments. To look at an earlier image, call this again with its messageId and attachment ID.',

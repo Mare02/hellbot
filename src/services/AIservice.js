@@ -355,7 +355,7 @@ module.exports = {
       try {
         const send = () => createCompletion(request, provider);
         const data = await (agent ? agent.complete(send) : send());
-        const answer = toolSet
+        const content = toolSet
           ? await executeToolCalls(
               request,
               data,
@@ -367,7 +367,9 @@ module.exports = {
               agent
             )
           : data?.choices?.[0]?.message?.content;
-        if (typeof answer !== 'string' || !answer.trim()) {
+        const hasContent = typeof content === 'string' && content.trim();
+        const answer = hasContent ? content : toolSet?.defaultReply();
+        if (!answer) {
           throw new Error(messages.emptyState.noResponseAI);
         }
         await agent?.finish({ reply: answer });

@@ -50,7 +50,14 @@ Tasks are kept for 30 days. Known secrets and credential fields are redacted, an
 
 Disable `load_tools` and `update_plan` in the dashboard. With both disabled, requests are identical to the plain tool loop.
 
-Saving any setting in the dashboard stores these tool names, `send_direct_message`, and the [read-only bot tools](dashboard.md#chat) in the profile, and the `problemAlerts` feature. Older code rejects names it does not know and refuses a newer database schema, so it will not start with this database.
+Saving any setting in the dashboard stores these tool names, `send_direct_message`, `generate_image`, and the [read-only bot tools](dashboard.md#chat) in the profile, and the `problemAlerts` feature. Older code rejects names it does not know and refuses a newer database schema, so it will not start with this database.
+
+To go back only to the release before image generation in conversations, stop the bot and dashboard, back up the database, and run the following. No tables differ, and later sections also need this step:
+
+```sql
+UPDATE profile_configs
+SET config_json = json_remove(config_json, '$.ai.tools.generate_image');
+```
 
 To go back to the release before the owner direct messages switch was removed (schema 13), stop the bot and dashboard, back up the database, and run the following. The older code turns the switch on by itself:
 
