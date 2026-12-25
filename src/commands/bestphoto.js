@@ -7,6 +7,6 @@ module.exports = {
   description: 'Displays a photo in the best-photographs channel.',
   perm: PermissionFlagsBits.Administrator,
   async execute(message, args) {
-    await forwardAttachmentsToChannel(message, args, config.masterPhotosChannelId, 'photo');
+    await forwardAttachmentsToChannel(message, args, config.masterPhotosChannelId);
   },
 };

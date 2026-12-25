@@ -7,6 +7,6 @@ module.exports = {
   description: 'Displays an SFS design in the sfs-unique-creations channel.',
   perm: PermissionFlagsBits.Administrator,
   async execute(message, args) {
-    await forwardAttachmentsToChannel(message, args, config.uniqueCreationsChannelId, 'design');
+    await forwardAttachmentsToChannel(message, args, config.uniqueCreationsChannelId);
   },
 };

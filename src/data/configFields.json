@@ -56,6 +56,10 @@
     "tab": "discord",
     "label": "Best photographs channel ID"
   },
+  "serverHighlightsChannelId": {
+    "tab": "discord",
+    "label": "Server highlights channel ID"
+  },
   "verificationLogsChannelId": {
     "tab": "discord",
     "label": "Verification logs channel ID"

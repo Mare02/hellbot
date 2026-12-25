@@ -7,6 +7,6 @@ module.exports = {
   description: 'Displays an SFS design in the sfs-master-creations channel.',
   perm: PermissionFlagsBits.Administrator,
   async execute(message, args) {
-    await forwardAttachmentsToChannel(message, args, config.masterCreationsChannelId, 'design');
+    await forwardAttachmentsToChannel(message, args, config.masterCreationsChannelId);
   },
 };

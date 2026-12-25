@@ -222,6 +222,7 @@ const discordIdSections = [
       'masterCreationsChannelId',
       'uniqueCreationsChannelId',
       'masterPhotosChannelId',
+      'serverHighlightsChannelId',
       'verificationLogsChannelId',
     ],
   },

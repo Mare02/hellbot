@@ -8,6 +8,7 @@ module.exports = {
   masterCreationsChannelId: '858872397935018024',
   uniqueCreationsChannelId: '1331702240964116551',
   masterPhotosChannelId: '1275913045981397105',
+  serverHighlightsChannelId: '1033683191220940901',
   minecraftCategoryId: '1402414837669040140',
   staffMemberRoleId: '943531442368041010',
   verifiedRoleId: '1051882112057348146',

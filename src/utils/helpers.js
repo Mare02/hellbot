@@ -1,9 +1,16 @@
 const fs = require('fs');
 const messages = require('../utils/messages');
-const { sendDiscordContent } = require('./discordMessages');
+const { DISCORD_TEXT_LIMIT, sendDiscordContent, splitDiscordContent } = require('./discordMessages');
 const { getMessageContent } = require('./messageContent');
 
 require('dotenv').config();
+
+const QUOTE_PREFIX = '>>> ';
+
+// Quoted text may be split, so every following part starts its own quote.
+const getQuotedParts = (header, text) =>
+  splitDiscordContent(`${header}\n${QUOTE_PREFIX}${text}`, DISCORD_TEXT_LIMIT - QUOTE_PREFIX.length)
+    .map((part, index) => (index ? `${QUOTE_PREFIX}${part}` : part));
 
 const helpers = {
   validateUserPromptInput: (promptInput, channel) => {
@@ -19,27 +26,45 @@ const helpers = {
     await sendDiscordContent(interaction, content, options);
   },
 
-  forwardAttachmentsToChannel: async (message, args, channelId, mediaType) => {
+  // With includeText, the text of the message is forwarded too and attachments are optional.
+  forwardAttachmentsToChannel: async (message, args, channelId, { includeText = false } = {}) => {
+    const emptyMessage = includeText
+      ? messages.emptyState.noContentInReply
+      : messages.emptyState.noAttachmentInReply;
+
     try {
       if (!message.reference) {
-        message.channel.send(messages.emptyState.noAttachmentInReply);
+        message.channel.send(emptyMessage);
         return;
       }
 
       const repliedMessage = await message.channel.messages.fetch(message.reference.messageId);
-      const { attachments } = getMessageContent(repliedMessage);
+      const { attachments, content } = getMessageContent(repliedMessage);
+      const text = includeText ? content : '';
 
-      if (!attachments.length) {
-        message.channel.send(messages.emptyState.noAttachmentInReply, { reply: { messageReference: null } });
+      if (!attachments.length && !text) {
+        message.channel.send(emptyMessage, { reply: { messageReference: null } });
         return;
       }
 
       const authorText = args.join(' ') || repliedMessage.author.displayName;
 
       const channel = await message.guild.channels.fetch(channelId);
-      await channel.send({ content: authorText, files: attachments.map(a => a.url), reply: { messageReference: null } });
+      const [firstPart, ...otherParts] = text ? getQuotedParts(authorText, text) : [authorText];
+      // Forwarded text must not ping the people or roles it mentions.
+      const mentionOptions = text ? { allowedMentions: { parse: [] } } : {};
 
-      message.channel.send(`The selected ${mediaType} is now displayed in the <#${channelId}>`);
+      await channel.send({
+        content: firstPart,
+        files: attachments.map(a => a.url),
+        reply: { messageReference: null },
+        ...mentionOptions,
+      });
+      for (const part of otherParts) {
+        await channel.send({ content: part, ...mentionOptions });
+      }
+
+      message.channel.send(`Added to <#${channelId}> ⭐`);
     } catch (error) {
       console.log(error);
       await message.channel.send(error.message);

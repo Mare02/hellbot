@@ -7,6 +7,7 @@ module.exports = {
     noResponseAI: 'No response found from the AI.',
     noResponseSummarize: 'No chat messages found.',
     noAttachmentInReply: 'Please reply to a message containing the image attachment.',
+    noContentInReply: 'Please reply to a message that has text or an attachment.',
   },
 
   errorState: {

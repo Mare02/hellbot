@@ -36,8 +36,8 @@ function sectionHasChanges(section, changes) {
   if (section === 'discord') {
     return ['homeServerId', 'testingServerId', 'logChannelId', 'verifyChannelId', 'generalChannelId',
       'hellbotUpdatesChannelId', 'masterCreationsChannelId', 'uniqueCreationsChannelId',
-      'masterPhotosChannelId', 'verificationLogsChannelId', 'minecraftCategoryId',
-      'staffMemberRoleId', 'verifiedRoleId'].some((key) => key in changes);
+      'masterPhotosChannelId', 'serverHighlightsChannelId', 'verificationLogsChannelId',
+      'minecraftCategoryId', 'staffMemberRoleId', 'verifiedRoleId'].some((key) => key in changes);
   }
   if (section === 'workflows') {
     return 'roleRequests' in changes;

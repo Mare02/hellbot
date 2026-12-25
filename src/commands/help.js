@@ -6,6 +6,7 @@ const PREFIX_USAGE = {
   deletemsg: ' <count>',
   dm: ' <user-id> <message>',
   bestphoto: ' [caption] (reply to a message with an attachment)',
+  highlight: ' [caption] (reply to a message)',
   syslog: ' <message>',
   uniquecreation: ' [caption] (reply to a message with an attachment)',
 };

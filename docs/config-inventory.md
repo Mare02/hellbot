@@ -80,13 +80,15 @@ database snapshot. Never put them into `config_json` or history.
 These root profile fields are editable in Bot settings, stored separately for dev
 and prod, and live-applied through the RAM snapshot and IPC. Migration 002 adds
 missing fields using existing constants without overwriting profile values.
+Fields added later, such as `serverHighlightsChannelId`, use the schema default until
+the profile is saved.
 
 | Fields | Consumer / behavior |
 | --- | --- |
 | `homeServerId`, `testingServerId` | Guild targeting in listeners, server tools, role requests, jobs and slash registration. New operations use current IDs; slash registration is explicit. |
 | `verifyChannelId`, `generalChannelId`, `verifiedRoleId`, `verificationLogsChannelId` | Verification, welcome messages and verification logging. |
 | `hellbotUpdatesChannelId` | Bot update announcements and slash registration notifications. |
-| `masterCreationsChannelId`, `uniqueCreationsChannelId`, `masterPhotosChannelId` | Creation and photo forwarding commands. |
+| `masterCreationsChannelId`, `uniqueCreationsChannelId`, `masterPhotosChannelId`, `serverHighlightsChannelId` | Creation, photo and highlight forwarding commands. |
 | `minecraftCategoryId` | Category excluded from ticket handling. |
 | `staffMemberRoleId` | Role-request notification mention only; never a command permission gate. |
 | `logChannelId` | Reserved editable value; currently no source consumer. Does not control dashboard error logs. |
