@@ -52,6 +52,7 @@ function showTyping(channel) {
 
 async function answer(message, { generateReply, getJobStatus }) {
   const stopTyping = showTyping(message.channel);
+  const files = [];
   try {
     const [guild, earlierMessages] = await Promise.all([
       fetchManagedGuild(message.client),
@@ -62,12 +63,13 @@ async function answer(message, { generateReply, getJobStatus }) {
       toolOptions: {
         guild,
         chatContextBefore: message.id,
+        attachFile: (file) => files.push(file),
         // Lets get_ai_calls find the calls behind an earlier reply.
         runId: message.id,
         botDiagnostics: { client: message.client, getJobStatus },
       },
     });
-    await sendDiscordContent(message.channel, toDiscordLinks(reply));
+    await sendDiscordContent(message.channel, toDiscordLinks(reply), { files });
   } catch (error) {
     console.error('Failed to answer an owner direct message:', error);
     await message.channel.send(`I couldn't answer: ${error.message}`).catch(() => {});

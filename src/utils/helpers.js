@@ -15,8 +15,8 @@ const helpers = {
     return prompt;
   },
 
-  reply: async (interaction, args, content) => {
-    await sendDiscordContent(interaction, content);
+  reply: async (interaction, args, content, options) => {
+    await sendDiscordContent(interaction, content, options);
   },
 
   forwardAttachmentsToChannel: async (message, args, channelId, mediaType) => {

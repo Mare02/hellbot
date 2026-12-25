@@ -22,7 +22,6 @@ module.exports = {
         user: interaction.author || interaction.user,
         member: interaction.member,
         allowMemoryAccess: false,
-        allowImageGeneration: false,
       });
       const finalResponse = aiResponse || messages.emptyState.noResponseAI;
 

@@ -89,13 +89,15 @@ async function sendInitialMessage(target, content) {
   throw new Error('Target does not support sending Discord messages.');
 }
 
-async function sendDiscordContent(target, content, options = {}) {
+// Files are sent in the same message as the first part of the content.
+async function sendDiscordContent(target, content, { files = [], limit = DISCORD_TEXT_LIMIT } = {}) {
   if (typeof content !== 'string') {
     return sendInitialMessage(target, content);
   }
 
-  const chunks = splitDiscordContent(content, options.limit ?? DISCORD_TEXT_LIMIT);
-  let previousMessage = await sendInitialMessage(target, chunks[0]);
+  const chunks = splitDiscordContent(content, limit);
+  const first = files.length ? { content: chunks[0], files } : chunks[0];
+  let previousMessage = await sendInitialMessage(target, first);
   const channel = target?.channel || target;
 
   for (const chunk of chunks.slice(1)) {

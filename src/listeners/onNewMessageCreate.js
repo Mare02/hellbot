@@ -64,7 +64,11 @@ async function generateReply(message, { instructions, toolOptions } = {}) {
 }
 
 async function replyWithRecentContext(message) {
-  await sendDiscordContent(message, await generateReply(message));
+  const files = [];
+  const reply = await generateReply(message, {
+    toolOptions: { attachFile: (file) => files.push(file) },
+  });
+  await sendDiscordContent(message, reply, { files });
 }
 
 async function isReplyToBot(message) {

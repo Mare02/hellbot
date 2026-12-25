@@ -54,6 +54,7 @@ module.exports = {
           systemPrompt = `${systemPrompt}\n\nReferenced image attachment uses a format you cannot inspect directly. Reply from the text context and mention that if needed.`;
         }
       }
+      const files = [];
       const answer = await usePrompt(prompt, systemPrompt, imageUrl, undefined, {
         channel: interaction.channel,
         user: interaction.author || interaction.user,
@@ -61,8 +62,9 @@ module.exports = {
         messageId: interaction.id,
         interaction: args ? undefined : interaction,
         enableAgent: true,
+        attachFile: (file) => files.push(file),
       });
-      await reply(interaction, args, answer);
+      await reply(interaction, args, answer, { files });
     }
     catch (error) {
       console.error(error);

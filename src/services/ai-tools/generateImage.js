@@ -11,7 +11,7 @@ const definition = {
   function: {
     name: 'generate_image',
     description:
-      'Generate one new image from a text description and post it in the current channel. Use it only when the user clearly asks you to make, draw, or generate an image. It cannot edit an existing image, and it makes at most one image per request.',
+      'Generate one new image from a text description and attach it to your reply. Use it only when the user clearly asks you to make, draw, or generate an image. It cannot edit an existing image, and it makes at most one image per request.',
     parameters: {
       type: 'object',
       properties: {
@@ -36,17 +36,17 @@ function assertCanAttachFiles(channel) {
   }
 }
 
-function createImageToolSet({ channel, interaction, allowImageGeneration = true } = {}) {
-  // The dashboard chat has neither, because it cannot show images.
-  if (!allowImageGeneration || !(interaction || typeof channel?.send === 'function')) {
+// The caller sends the image with its reply through attachFile. Without it, there is no image tool.
+function createImageToolSet({ channel, interaction, attachFile } = {}) {
+  if (!attachFile) {
     return { toolDefinitions: [], toolHandlers: {}, defaultReply: () => null };
   }
   let attempts = 0;
-  let posted = false;
+  let attached = false;
 
   async function handler({ prompt } = {}) {
     if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('An image prompt is required.');
-    if (posted) throw new Error('An image was already posted for this request. Only one is allowed.');
+    if (attached) throw new Error('An image was already generated for this request. Only one is allowed.');
     if (attempts >= MAX_ATTEMPTS) {
       throw new Error('The image could not be generated. Do not try again; tell the user why.');
     }
@@ -54,16 +54,11 @@ function createImageToolSet({ channel, interaction, allowImageGeneration = true 
     attempts += 1;
     const text = prompt.trim().slice(0, MAX_PROMPT_LENGTH);
     const image = await generateImage(text);
-    const files = [
-      { attachment: image, name: 'image.jpg', description: text.slice(0, MAX_ALT_TEXT_LENGTH) },
-    ];
-    // A slash command also works where the bot cannot send messages. The final answer edits the
-    // same reply and keeps its image.
-    await (interaction ? interaction.editReply({ files }) : channel.send({ files }));
-    posted = true;
+    attachFile({ attachment: image, name: 'image.jpg', description: text.slice(0, MAX_ALT_TEXT_LENGTH) });
+    attached = true;
     return {
       success: true,
-      note: 'The image is already posted in this channel. Always finish with a short text reply, without a link or the prompt.',
+      note: 'The image will be attached to your reply and is not in Discord before that, so no other tool can use it in this request. If the user also asked you to use it, say they can ask again after your reply. Always finish with a short text reply, without a link or the prompt.',
     };
   }
 
@@ -71,7 +66,7 @@ function createImageToolSet({ channel, interaction, allowImageGeneration = true 
     toolDefinitions: [definition],
     toolHandlers: { [definition.function.name]: handler },
     // Models sometimes add no text after the image, which is not a failure.
-    defaultReply: () => (posted ? 'Here is your image.' : null),
+    defaultReply: () => (attached ? 'Here is your image.' : null),
   };
 }
 
