@@ -26,7 +26,7 @@ const helpers = {
     await sendDiscordContent(interaction, content, options);
   },
 
-  // With includeText, the text of the message is forwarded too and attachments are optional.
+  // With includeText, the text and a link to the message are forwarded too, and attachments are optional.
   forwardAttachmentsToChannel: async (message, args, channelId, { includeText = false } = {}) => {
     const emptyMessage = includeText
       ? messages.emptyState.noContentInReply
@@ -48,9 +48,10 @@ const helpers = {
       }
 
       const authorText = args.join(' ') || repliedMessage.author.displayName;
+      const header = includeText ? `${authorText} · [Jump to message](${repliedMessage.url})` : authorText;
 
       const channel = await message.guild.channels.fetch(channelId);
-      const [firstPart, ...otherParts] = text ? getQuotedParts(authorText, text) : [authorText];
+      const [firstPart, ...otherParts] = text ? getQuotedParts(header, text) : [header];
       // Forwarded text must not ping the people or roles it mentions.
       const mentionOptions = text ? { allowedMentions: { parse: [] } } : {};
 
