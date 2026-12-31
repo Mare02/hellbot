@@ -3,6 +3,7 @@ const config = require('../utils/config');
 const { OWNER, hasPermission } = require('../utils/permissions');
 
 const PREFIX_USAGE = {
+  bestart: ' [caption] (reply to a message with an attachment)',
   deletemsg: ' <count>',
   dm: ' <user-id> <message>',
   bestphoto: ' [caption] (reply to a message with an attachment)',

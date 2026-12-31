@@ -60,6 +60,10 @@
     "tab": "discord",
     "label": "Server highlights channel ID"
   },
+  "bestArtChannelId": {
+    "tab": "discord",
+    "label": "Best art channel ID"
+  },
   "verificationLogsChannelId": {
     "tab": "discord",
     "label": "Verification logs channel ID"

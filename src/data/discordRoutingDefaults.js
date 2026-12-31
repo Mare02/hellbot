@@ -9,6 +9,7 @@ module.exports = {
   uniqueCreationsChannelId: '1331702240964116551',
   masterPhotosChannelId: '1275913045981397105',
   serverHighlightsChannelId: '1033683191220940901',
+  bestArtChannelId: '1588135141513896029',
   minecraftCategoryId: '1402414837669040140',
   staffMemberRoleId: '943531442368041010',
   verifiedRoleId: '1051882112057348146',
